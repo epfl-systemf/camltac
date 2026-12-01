@@ -73,6 +73,7 @@ module Command = struct
   type synterp_result = t * Compiler.Artifact.t
 
   module Synterp (P: Pipeline.PARAMS) = struct
+    open Pipeline
     open Pipeline.Make(P)
 
     let compile_module ~locality ~name snippet =
@@ -83,6 +84,19 @@ module Command = struct
       |> create_build_file
       |> compile (Compiler.Shared_library { linkall = true }) ~source:snippet
       |> declare_module ~locality ~name
+
+    let infer_tactic_type = fun snippet ->
+      scaffold Scaffold.Expression snippet
+      |> create_source_file
+      |> create_merlin_file
+      |> create_build_file
+      |> infer_interface ~report_warnings:false ~source:snippet
+      |> parse_interface
+      |> Interface.tactic_type
+      |> function
+        | Ok typ    -> typ
+        | Error typ -> CErrors.user_err ~loc:(Snippet.loc snippet)
+                         Pp.(str "Expected a value of type _ tactic but got " ++ str typ ++ str " instead.")
 
     let eval snippet =
       let typ = infer_tactic_type snippet in
