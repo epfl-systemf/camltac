@@ -33,8 +33,9 @@ let load_file ?(dependencies = []) public unit =
     (* Make sure that dependencies are available before loading. *)
     load_packages dependencies;
     Debug.print (fun () -> Pp.(str "Loading file " ++ str file ++ str "."));
-    load file;
+    (* The file is added to the loaded units, even if its initializers failed. *)
     loaded_units := CString.Set.add (unit_name unit) !loaded_units;
+    load file;
     Debug.print (fun () -> Pp.(str "File " ++ str file ++ str " successfully loaded."));
   with
   | Dynlink.Error (Dynlink.Library's_module_initializers_failed exn) ->

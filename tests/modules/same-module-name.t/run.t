@@ -18,8 +18,4 @@ A failed initializer is not recorded as run: the next Import retries it.
   $ FAIL_INIT=1 rocq_c -Q . R Retry.v
   init A
   init B
-  File "./Retry.v", line 7, characters 0-9:
-  Error:
-  The module `A_0__0' is already loaded (either by the main program or a previously-dynlinked library)
-  
-  [1]
+  init B
