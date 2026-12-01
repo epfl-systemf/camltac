@@ -30,6 +30,7 @@ depends: [
   "rocq-mltac2"
   "ppx_deriving"
   "ocamlfind"
+  "rocq-stdlib" {with-test}
   "odoc" {with-doc}
 ]
 build: [
