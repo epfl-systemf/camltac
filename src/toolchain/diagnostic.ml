@@ -74,13 +74,19 @@ let parse_severity_line line =
 
 (** {2 Message} *)
 
-let continuation_indent = function
+let max_continuation_indent = function
   | Error     -> 7
   | Warning _ -> 2
   | Unknown   -> 0
 
 let parse_message_line ~severity line =
-  let indent = continuation_indent severity in
+  let max_indent = max_continuation_indent severity in
+  let indent =
+    String.to_seq line
+    |> Seq.take max_indent
+    |> Seq.take_while (Char.equal ' ')
+    |> Seq.length
+  in
   String.sub line indent (String.length line - indent)
 
 let rec parse_message ~severity = function

@@ -13,8 +13,8 @@ An unused variable and a non-exhaustive match.
   >             ^^^^^^^^^^^^^^^^^^^^^^^^
   Warning:
   this pattern-matching is not exhaustive.
-  re is an example of a case that is not matched:
-  ne
+  Here is an example of a case that is not matched:
+  None
 
 A disabled warning.
 
@@ -39,8 +39,8 @@ A warning and an error.
   >             ^^^^^^^^^^^^^^^^^^^^^^^^^
   Warning:
   this pattern-matching is not exhaustive.
-  re is an example of a case that is not matched:
-  ne
+  Here is an example of a case that is not matched:
+  None
   Toplevel input, characters 78-84:
   >   let _ : string = f None
   >                    ^^^^^^
