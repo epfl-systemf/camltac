@@ -69,8 +69,8 @@ let parse_severity_line line =
        | Some i -> String.sub line (i + 2) (String.length line - i - 2)
        | None   -> line
      in
-     severity, Pp.str message
-  | None -> Unknown, Pp.str line
+     severity, message
+  | None -> Unknown, line
 
 (** {2 Message} *)
 
@@ -90,13 +90,13 @@ let parse_message_line ~severity line =
   String.sub line indent (String.length line - indent)
 
 let rec parse_message ~severity = function
-  | [] -> Pp.mt (), []
+  | [] -> [], []
   | line :: rest ->
-     if is_header line then Pp.mt (), line :: rest
+     if is_header line then [], line :: rest
      else
        let message, rest = parse_message ~severity rest in
        let line = parse_message_line ~severity line in
-       Pp.(str line ++ fnl () ++ message), rest
+       line :: message, rest
 
 (** {2 Main method} *)
 
@@ -111,12 +111,13 @@ let rec parse_lines = function
      | Some loc ->
         let severity, first_line = parse_severity_line severity_line in
         let continuation, rest = parse_message ~severity rest in
-        let message = Pp.(first_line ++ fnl () ++ continuation) in
+        let message = Pp.prlist_with_sep Pp.fnl Pp.str (first_line :: continuation) in
         { loc = Some loc; severity; message } :: parse_lines rest
      | None ->
         (* Standalone message. *)
         let severity = Unknown in
         let message, rest = parse_message ~severity (severity_line :: rest) in
+        let message = Pp.prlist_with_sep Pp.fnl Pp.str message in
         { loc = None; severity; message } :: parse_lines rest
 
 let parse stderr =

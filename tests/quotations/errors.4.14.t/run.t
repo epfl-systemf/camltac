@@ -180,7 +180,6 @@ An empty antiquotation.
   File "./main.v", line 3, characters 20-20:
   Error: Syntax error
   
-  
   [1]
 
 An antiquotation of the wrong OCaml type.

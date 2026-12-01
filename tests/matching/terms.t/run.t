@@ -14,17 +14,14 @@
   - : unit = ()
   File "./Terms.v", line 53, characters 30-32:
   Warning: unused variable x.
-  
   equal
   - : unit = ()
   File "./Terms.v", line 57, characters 30-32:
   Warning: unused variable x.
-  
   unequal
   - : unit = ()
   File "./Terms.v", line 62, characters 7-9:
   Warning: unused variable x.
-  
   alpha-equivalent
   - : unit = ()
   predicate: (fun n : nat => n = n)

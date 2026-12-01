@@ -162,7 +162,6 @@ With [rocq c], the location is a file and a line.
   This expression has type bool but an expression was expected of type
     int
   
-  
   [1]
 
 In a loaded or checked file, the location is in the OCaml file.
@@ -176,7 +175,6 @@ In a loaded or checked file, the location is in the OCaml file.
   This expression has type bool but an expression was expected of type
     int
   
-  
   [1]
 
   $ run <<'END'
@@ -186,6 +184,5 @@ In a loaded or checked file, the location is in the OCaml file.
   Error:
   This expression has type bool but an expression was expected of type
     int
-  
   
   [1]

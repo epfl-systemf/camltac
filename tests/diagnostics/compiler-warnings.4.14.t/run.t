@@ -57,4 +57,3 @@ NOTE: The "cannot find interface file" is expected.
   > END
   File "./main.v", line 1, characters 0-0:
   Warning: Cannot find interface file.
-  

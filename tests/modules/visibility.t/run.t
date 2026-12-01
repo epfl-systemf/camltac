@@ -8,7 +8,6 @@ A local module from another file.
   File "./Local.v", line 3, characters 27-41:
   Error: Unbound module Local_module
   
-  
   [1]
 
 An exported module before [Import].
@@ -16,7 +15,6 @@ An exported module before [Import].
   $ rocq_c -Q . R Export.v
   File "./Export.v", line 3, characters 27-42:
   Error: Unbound module Export_module
-  
   
   [1]
 
@@ -26,7 +24,6 @@ A local module after its Rocq module or section closes.
   File "./Closed.v", line 6, characters 27-34:
   Error: Unbound module Inner
   
-  
   [1]
 
 A module after a rollback.
@@ -34,6 +31,5 @@ A module after a rollback.
   $ rocq_c Rollback.v
   File "./Rollback.v", line 3, characters 27-33:
   Error: Unbound module Gone
-  
   
   [1]
