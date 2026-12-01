@@ -35,17 +35,12 @@ let get_env () =
   | Some env -> env
   | None -> raise Missing_environment
 
-let set_env e =
-  env := Some e
-
-let unset_env () =
-  env := None
-
-let with_env ~env f =
-  set_env env;
+let with_env ~env:temp_env f =
+  let old_env = !env in
+  env := Some temp_env;
   Fun.protect
-    (fun () -> f (); get_env ())
-    ~finally:unset_env
+    (fun () -> let y = f () in y, get_env ())
+    ~finally:(fun () -> env := old_env)
 
 let lookup var =
   let env = get_env () in
@@ -61,8 +56,7 @@ let persist ~id glob_constr =
      (* Do nothing if there's no environment. *)
      glob_constr ()
   | Not_found ->
-    let env = get_env () in
+    let e = get_env () in
     let glob_constr = glob_constr () in
-    let env = Id.Map.add v (Some glob_constr) env in
-    set_env env;
+    env := Some (Id.Map.add v (Some glob_constr) e);
     glob_constr

@@ -32,9 +32,9 @@ val variables : t -> Id.Set.t
 
 (** {2 Implicit environment} *)
 
-(** The implicit environment is the environment that is available
-    at runtime for a given snippet.  It can be controlled through the [set_env]
-    and [unset_env] methods. *)
+(** The implicit environment is the environment that is available at
+    runtime for a given snippet.  It can be controlled through the
+    [with_env] method. *)
 
 (** Exception raised when an implicit environment was expected, but none are
     available. *)
@@ -44,15 +44,10 @@ exception Missing_environment
     there is no such environment. *)
 val get_env : unit -> t
 
-(** Set the current implicit environment that is available to the runtime. *)
-val set_env : t -> unit
-
-val with_env : env:t -> (unit -> unit) -> t
-(** [with_env ~env f] runs [f] in environment [env], and returns the output
-    environment. The environment is unset after [f] finishes. *)
-
-(** Clear the current environment. *)
-val unset_env : unit -> unit
+val with_env : env:t -> (unit -> 'a) -> 'a * t
+(** [with_env ~env f] runs [f] in environment [env], and returns the
+    obtained value and the output environment. The environment is
+    restored to its previous value after [f] finishes. *)
 
 (** Find the value associated to the given variable in the current implicit
     environment.

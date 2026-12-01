@@ -31,8 +31,10 @@ let run_module_initializers ~name =
   Runtime.Output.get_module name ()
 
 let load_module ?(env = Runtime.Environment.empty) ~name artifact =
-  Runtime.Environment.with_env ~env
+  let (), env = Runtime.Environment.with_env ~env
     (fun () ->
       match name with
       | Some name when is_linked artifact -> run_module_initializers ~name
       | _                                 -> link_module ~name artifact)
+  in
+  env
