@@ -14,6 +14,7 @@ val get_tactic : unit -> 'a Proofview.tactic
 val register_module : string -> (unit -> unit) -> unit
 (** [register_module m f] registers module initializers of [m] as the thunk [f].
     A typical usage is of the form [register_module "name" (fun () -> let module _ = Make () in ())].
+    Note that [m] is the compilation unit name.
 
     WARNING: This is an internal function that is used by the runtime; do not
     call it yourself! *)

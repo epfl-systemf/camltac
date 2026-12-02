@@ -18,4 +18,8 @@ A failed initializer is not recorded as run: the next Import retries it.
   $ FAIL_INIT=1 rocq_c -Q . R Retry.v
   init A
   init B
-  init B
+  init A
+  File "./Retry.v", line 7, characters 0-9:
+  Error: failure
+  
+  [1]

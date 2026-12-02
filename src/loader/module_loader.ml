@@ -27,14 +27,14 @@ let link_module ~name artifact =
 let is_linked artifact =
   Loader.is_loaded (Compiler.Artifact.file artifact)
 
-let run_module_initializers ~name =
-  Runtime.Output.get_module name ()
+let run_module_initializers ~unit_name =
+  Runtime.Output.get_module unit_name ()
 
 let load_module ?(env = Runtime.Environment.empty) ~name artifact =
   let (), env = Runtime.Environment.with_env ~env
     (fun () ->
       match name with
-      | Some name when is_linked artifact -> run_module_initializers ~name
+      | Some name when is_linked artifact -> run_module_initializers ~unit_name:(Compiler.Artifact.unit_name artifact)
       | _                                 -> link_module ~name artifact)
   in
   env

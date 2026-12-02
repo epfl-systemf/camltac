@@ -99,7 +99,7 @@ let %s = begin
   end
 end|}
 
-let named_module_scaffold ~aliases name =
+let named_module_scaffold ~aliases =
   Format.sprintf {|
 open struct
   module Make () = struct
@@ -109,10 +109,10 @@ open struct
   end
 end
 
-let () = Runtime.Output.register_module %S
+let () = Runtime.Output.register_module __MODULE__
   (fun () -> let module _ = Make () in ())
 
-include Make ()|} name
+include Make ()|}
 
 let anon_module_scaffold ~aliases =
   aliases ^ ";;", {||}
@@ -149,10 +149,10 @@ let make kind ~aliases snippet =
   let aliases = module_aliases aliases in
   let header, footer =
     match kind with
-    | Expression                  -> expression_scaffold ~aliases
-    | Module { name = Some name } -> named_module_scaffold ~aliases name
-    | Module { name = None }      -> anon_module_scaffold ~aliases
-    | Unit_tactic                 -> unit_tactic_scaffold ~aliases
-    | Value_tactic { typ }        -> value_tactic_scaffold ~aliases typ
+    | Expression               -> expression_scaffold ~aliases
+    | Module { name = Some _ } -> named_module_scaffold ~aliases
+    | Module { name = None }   -> anon_module_scaffold ~aliases
+    | Unit_tactic              -> unit_tactic_scaffold ~aliases
+    | Value_tactic { typ }     -> value_tactic_scaffold ~aliases typ
   in
   build_scaffold ~aliases ~header ~footer snippet
