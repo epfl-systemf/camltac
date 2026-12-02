@@ -45,8 +45,8 @@ let () =
     ml_intern    = intern;
     ml_subst     = Driver.Tactic.mod_subst;
     ml_interp    = interp;
-    ml_raw_print = Driver.Tactic.print_raw;
-    ml_print     = Driver.Tactic.print_glob;
+    ml_raw_print = (fun env sigma x -> Pp.(str "ocaml:(" ++ Driver.Tactic.print_raw env sigma x ++ str ")"));
+    ml_print     = (fun env sigma x -> Pp.(str "ocaml:(" ++ Driver.Tactic.print_glob env sigma x ++ str ")"));
   }
   in
   Tac2env.define_ml_object wit_ocaml_in_ltac2 ml_object
