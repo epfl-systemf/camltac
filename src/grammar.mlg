@@ -50,8 +50,7 @@ let check_module_name_char ~loc = function
 let check_module_name ~loc (name: string) =
   match String.get name 0 with
   | 'A'..'Z' ->
-     String.iteri (fun i c -> check_module_name_char ~loc:(Loc.after loc i 1) c) name;
-     name
+     String.iteri (fun i c -> check_module_name_char ~loc:(Loc.after loc i 1) c) name
   | 'a'..'z' ->
     let suggestion = String.capitalize_ascii name in
     CErrors.user_err ~loc (Pp.(str "Module names must be capitalized.\nHint: did you mean " ++ str suggestion ++ str "?"))
@@ -92,7 +91,10 @@ VERNAC ARGUMENT EXTEND ocaml
 END
 
 VERNAC ARGUMENT EXTEND ocaml_module
-| [ ident(m) ] -> { check_module_name ~loc (Id.to_string m), loc }
+| [ ident(m) ] ->
+  { let m = Id.to_string m in
+    check_module_name ~loc m;
+    m, loc }
 END
 
 VERNAC ARGUMENT EXTEND ocaml_file
@@ -138,6 +140,7 @@ VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
        let contents = Filesystem.read_or_error ~loc file in
        let snippet = Snippet.of_file ~file contents in
        let name = Filesystem.Path.module_name file in
+       check_module_name ~loc name;
        let cmd = Driver.Command.Module { name = Some (name, loc); locality; directives } in
        Driver.Command.synterp cmd snippet }
   -> { Driver.Command.interp synterp_result }

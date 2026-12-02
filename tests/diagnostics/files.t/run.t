@@ -39,6 +39,8 @@ A file name that is not a module name.
   $ repl <<'END'
   > Camltac Load "not-a-module.ml".
   > END
+  Toplevel input, characters 65-66:
+  Error: Character '-' is not allowed in an OCaml module name.
 
 [.camltac] exists as a regular file.
 
