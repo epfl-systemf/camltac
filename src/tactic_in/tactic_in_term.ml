@@ -38,7 +38,7 @@ open Names
 [%%if rocq >= (9, 3)]
 
 let wit_ocaml_in_term : (Tactic.raw, Tactic.glob) GenConstr.tag =
-  GenConstr.create "ocaml-in-term"
+  GenConstr.create "ocaml"
 
 let make ?loc raw =
   CAst.make ?loc (Constrexpr.CGenarg (Raw (wit_ocaml_in_term, raw)))
@@ -46,7 +46,7 @@ let make ?loc raw =
 [%%else]
 
 let wit_ocaml_in_term : (Tactic.raw, Tactic.glob, Util.Empty.t) Genarg.genarg_type =
-  Genarg.make0 "ocaml-in-term"
+  Genarg.make0 "ocaml"
 
 let make ?loc raw =
   CAst.make ?loc (Constrexpr.CGenarg (Genarg.GenArg (Rawwit wit_ocaml_in_term, raw)))
