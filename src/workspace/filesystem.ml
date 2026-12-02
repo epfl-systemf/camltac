@@ -47,6 +47,6 @@ let write ~file contents =
 let rec mkdir ?(p = false) dir =
   if not (Sys.file_exists dir) then begin
     if p then mkdir ~p (Filename.dirname dir);
-    try Sys.mkdir dir 0o700
+    try Sys.mkdir dir 0o777
     with Sys_error _ when Sys.file_exists dir -> ()
   end
