@@ -52,10 +52,11 @@ let check_module_name ~loc (name: string) =
   | 'A'..'Z' ->
      String.iteri (fun i c -> check_module_name_char ~loc:(Loc.after loc i 1) c) name;
      name
-  | _ ->
+  | 'a'..'z' ->
     let suggestion = String.capitalize_ascii name in
     CErrors.user_err ~loc (Pp.(str "Module names must be capitalized.\nHint: did you mean " ++ str suggestion ++ str "?"))
-
+  | _ ->
+    CErrors.user_err ~loc (Pp.str "Module names must start with a lowercase letter.")
 }
 
 GRAMMAR EXTEND Gram

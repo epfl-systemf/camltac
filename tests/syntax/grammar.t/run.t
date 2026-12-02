@@ -19,8 +19,7 @@ A name starting with an underscore.
   Toplevel input, characters 15-19:
   > Camltac Module _Foo := ocaml:(()).
   >                ^^^^
-  Error: Module names must be capitalized.
-  Hint: did you mean _Foo?
+  Error: Module names must start with a lowercase letter.
 
 A non-ASCII character.
 
