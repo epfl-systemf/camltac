@@ -48,3 +48,6 @@ build: [
 ]
 dev-repo: "git+https://github.com/epfl-systemf/camltac.git"
 x-maintenance-intent: ["(latest)"]
+pin-depends: [
+  ["rocq-mltac2.dev" "git+https://github.com/epfl-systemf/mltac2.git"]
+]
