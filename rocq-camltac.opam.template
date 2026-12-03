@@ -1,0 +1,3 @@
+pin-depends: [
+  ["rocq-mltac2.dev" "git+https://github.com/epfl-systemf/mltac2.git"]
+]
