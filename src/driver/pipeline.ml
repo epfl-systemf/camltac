@@ -94,13 +94,14 @@ module Make (P: PARAMS) = struct
 end
 
 let check_module_shadowing state = function
-| Some name ->
+| Some (name, loc) ->
    if State.Interp.is_loaded name state then
-     Feedback.msg_warning (Pp.(str "Module " ++ str name ++ str " shadows a previously-defined module."));
+     Feedback.msg_warning ~loc (Pp.(str "Module " ++ str name ++ str " shadows a previously-defined module."));
 | None -> ()
 
 let load_module ~locality ~name : (Compiler.Artifact.t, unit) t = fun artifact ->
   check_module_shadowing (State.Interp.current ()) name;
+  let name = Option.map fst name in
   State.Interp.load_module ~locality ~name artifact
 
 let load_tactic : (Compiler.Artifact.t, 'a Proofview.tactic) t = fun artifact ->

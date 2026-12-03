@@ -7,32 +7,7 @@ open Camltac_ppx
 open Camltac_loader
 open Scaffold
 
-(** {1 Commands} *)
-
-module Command = struct
-  type t =
-    | Module of module_info
-    | Eval
-    | Check_expression
-    | Check_module
-
-  and module_info =
-    { name: string option;
-      locality: Libobject.locality;
-    }
-
-  let compilation_mode = function
-    | Module _ | Eval                 -> Compiler.Shared_library { linkall = true }
-    | Check_expression | Check_module -> Compiler.Infer_interface
-end
-
-open Command
-
-(** {2 Synterp} *)
-
-type synterp_result = Command.t * Compiler.Artifact.t
-
-(** {3 Compilation arguments} *)
+(** {1 Compilation arguments} *)
 
 let default_args =
   let open Compilation_args in
@@ -59,45 +34,6 @@ let compilation_args ~workspace ~file ~directives ~state snippet =
   |> Directives.extend_args directives
   |> Compilation_args.add_pp (pp_flag ~workspace ~file ~ppxs:directives.Directives.ppx snippet)
 
-module Synterp (P: Pipeline.PARAMS) = struct
-  open Pipeline.Make(P)
-
-  let compile_module ~locality ~name snippet =
-    scaffold (Scaffold.Module { name }) snippet
-    |> create_source_file
-    |> create_merlin_file
-    |> create_build_file
-    |> compile (Compiler.Shared_library { linkall = true }) ~source:snippet
-    |> declare_module ~locality ~name
-
-  let eval snippet =
-    let typ = infer_tactic_type snippet in
-    scaffold (Scaffold.Value_tactic { typ }) snippet
-    |> create_source_file
-    |> create_merlin_file
-    |> create_build_file
-    |> compile (Compiler.Shared_library { linkall = true }) ~source:snippet
-
-  let check_expression snippet =
-    scaffold Scaffold.Expression snippet
-    |> create_source_file
-    |> create_merlin_file
-    |> create_build_file
-    |> infer_interface ~source:snippet
-
-  let check_module snippet =
-    scaffold (Scaffold.Module { name = None }) snippet
-    |> generate_file ~dir:".check" ~name:P.file
-    |> infer_interface ~source:snippet
-
-  let run ~directives cmd snippet =
-    match cmd with
-    | Module { name; locality } -> compile_module ~locality ~name snippet
-    | Eval                      -> eval snippet
-    | Check_expression          -> check_expression snippet
-    | Check_module              -> check_module snippet
-end
-
 let current_params ?(directives = Directives.empty) snippet =
   (module struct
       let state        = State.Synterp.current ()
@@ -108,33 +44,103 @@ let current_params ?(directives = Directives.empty) snippet =
       let loaded_units = Loader.loaded_units ()
   end : Pipeline.PARAMS)
 
-let synterp ?(directives = Directives.empty) cmd snippet =
-  let module P = (val current_params ~directives snippet) in
-  let module S = Synterp(P) in
-  cmd, S.run ~directives cmd snippet
+(** {1 Commands} *)
 
-(** {2 Interpretation} *)
+module Command = struct
+  type t =
+    | Module of module_info
+    | Eval
+    | Check_expression
+    | Check_module
 
-module Interp = struct
-  open Pipeline
+  and module_info =
+    { name: (string * Loc.t) option;
+      locality: Libobject.locality;
+      directives: Directives.t;
+    }
 
-  let eval ?proof out =
-    load_tactic out
-    |> run_tactic ?proof
-    |> Feedback.msg_info
+  let compilation_mode = function
+    | Module _ | Eval                 -> Compiler.Shared_library { linkall = true }
+    | Check_expression | Check_module -> Compiler.Infer_interface
 
-  let check out =
-    parse_interface out
-    |> print_interface
+  let directives_of_cmd = function
+    | Module { directives; _ } -> directives
+    | Eval                     -> Directives.eval_directives
+    | _                        -> Directives.empty
 
-  let run ?proof (cmd, out) =
-    match cmd with
-    | Module { name; locality }       -> load_module ~locality ~name out
-    | Eval                            -> eval ?proof out
-    | Check_expression | Check_module -> check out
+  (** {2 Synterp} *)
+
+  type synterp_result = t * Compiler.Artifact.t
+
+  module Synterp (P: Pipeline.PARAMS) = struct
+    open Pipeline.Make(P)
+
+    let compile_module ~locality ~name snippet =
+      let name = Option.map fst name in
+      scaffold (Scaffold.Module { name }) snippet
+      |> create_source_file
+      |> create_merlin_file
+      |> create_build_file
+      |> compile (Compiler.Shared_library { linkall = true }) ~source:snippet
+      |> declare_module ~locality ~name
+
+    let eval snippet =
+      let typ = infer_tactic_type snippet in
+      scaffold (Scaffold.Value_tactic { typ }) snippet
+      |> create_source_file
+      |> create_merlin_file
+      |> create_build_file
+      |> compile (Compiler.Shared_library { linkall = true }) ~source:snippet
+
+    let check_expression snippet =
+      scaffold Scaffold.Expression snippet
+      |> create_source_file
+      |> create_merlin_file
+      |> create_build_file
+      |> infer_interface ~source:snippet
+
+    let check_module snippet =
+      scaffold (Scaffold.Module { name = None }) snippet
+      |> generate_file ~dir:".check" ~name:P.file
+      |> infer_interface ~source:snippet
+
+    let run cmd snippet =
+      match cmd with
+      | Module { name; locality } -> compile_module ~locality ~name snippet
+      | Eval                      -> eval snippet
+      | Check_expression          -> check_expression snippet
+      | Check_module              -> check_module snippet
+  end
+
+  let synterp cmd snippet =
+    let directives = directives_of_cmd cmd in
+    let module P = (val current_params ~directives snippet) in
+    let module S = Synterp(P) in
+    cmd, S.run cmd snippet
+
+  (** {2 Interpretation} *)
+
+  module Interp = struct
+    open Pipeline
+
+    let eval ?proof out =
+      load_tactic out
+      |> run_tactic ?proof
+      |> Feedback.msg_info
+
+    let check out =
+      parse_interface out
+      |> print_interface
+
+    let run ?proof (cmd, out) =
+      match cmd with
+      | Module { name; locality }       -> load_module ~locality ~name out
+      | Eval                            -> eval ?proof out
+      | Check_expression | Check_module -> check out
+  end
+
+  let interp = Interp.run
 end
-
-let interp = Interp.run
 
 (** {1 Embedded tactics} *)
 
