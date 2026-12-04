@@ -7,4 +7,4 @@
    rocq-camltac.plugin.toolchain
    rocq-camltac.plugin.ppx
    rocq-runtime.vernac)
- (preprocess (pps ppx_optcomp -- -cookie "ppx_optcomp.env=env ~rocq:(Defined (%{coq:version.major}, %{coq:version.minor}))")))
+ (preprocess (pps ppx_optcomp -- -cookie "ppx_optcomp.env=env ~rocq:(Defined (%{rocq:version.major}, %{rocq:version.minor}))")))
