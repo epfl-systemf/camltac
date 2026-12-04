@@ -67,7 +67,7 @@ val parse_interface : (Compiler.Artifact.t, Interface.t) t
 val print_interface : (Interface.t, unit) t
 (** [print_interface] prints an interface. *)
 
-val load_module : locality:Libobject.locality -> name:string option -> (Compiler.Artifact.t, unit) t
+val load_module : locality:Libobject.locality -> name:(string * Loc.t) option -> (Compiler.Artifact.t, unit) t
 (** [load_module ~locality ~name] loads a module. *)
 
 val load_tactic : (Compiler.Artifact.t, 'a Proofview.tactic) t
