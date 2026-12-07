@@ -1,6 +1,6 @@
 (** Compiler artifacts with logical paths. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 
 (** {1 Logical artifacts} *)
 

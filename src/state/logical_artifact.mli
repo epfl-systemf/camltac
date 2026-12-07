@@ -3,7 +3,7 @@
     This file defines the logical counterpart to {!Compiler.Artifact.t}
     which can be safely used in [.vo] files. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 
 (** {1 Logical artifacts} *)
 

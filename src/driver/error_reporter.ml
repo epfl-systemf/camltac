@@ -70,6 +70,7 @@ let to_loc ~source = function
 
 let report ~source Diagnostic.{ loc; severity; message } =
   let loc = Option.map (to_loc ~source) loc in
+  let message = Pp.str message in
   match severity with
   | Unknown   -> Feedback.msg_notice ?loc message
   | Warning _ -> Feedback.msg_warning ?loc message

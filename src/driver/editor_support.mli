@@ -1,6 +1,6 @@
 (** Editor support. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 open Camltac_workspace
 
 (** {1 Merlin files}

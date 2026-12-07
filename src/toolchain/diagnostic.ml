@@ -1,13 +1,11 @@
 (** Parsing of OCaml compiler diagnostics. *)
 
-open Camltac_workspace
-
 (** {1 Diagnostic} *)
 
 type t =
   { loc      : location option;
     severity : severity;
-    message  : Pp.t;
+    message  : string;
   }
 
 and location =
@@ -105,19 +103,19 @@ let rec parse_lines = function
   | [header] ->
      (* A single empty message. *)
      let loc = parse_header header in
-     [{ loc; severity = Unknown; message = Pp.mt () }]
+     [{ loc; severity = Unknown; message = "" }]
   | header :: severity_line :: rest ->
      match parse_header header with
      | Some loc ->
         let severity, first_line = parse_severity_line severity_line in
         let continuation, rest = parse_message ~severity rest in
-        let message = Pp.prlist_with_sep Pp.fnl Pp.str (first_line :: continuation) in
+        let message = String.concat "\n" (first_line :: continuation) in
         { loc = Some loc; severity; message } :: parse_lines rest
      | None ->
         (* Standalone message. *)
         let severity = Unknown in
         let message, rest = parse_message ~severity (severity_line :: rest) in
-        let message = Pp.prlist_with_sep Pp.fnl Pp.str message in
+        let message = String.concat "\n" message in
         { loc = None; severity; message } :: parse_lines rest
 
 let parse stderr =

@@ -1,6 +1,6 @@
 (** Synterp state. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 
 (** {1 Module registry}
 

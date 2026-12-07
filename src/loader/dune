@@ -4,7 +4,7 @@
  (synopsis "Execution of Camltac snippets")
  (libraries
    rocq-camltac.plugin.workspace
-   rocq-camltac.plugin.toolchain
+   rocq-camltac.plugin.compilation
    rocq-camltac.plugin.runtime
    findlib.dynload
    dynlink))

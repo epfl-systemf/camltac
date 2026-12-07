@@ -1,7 +1,7 @@
 (** Pipelines. *)
 
 open Camltac_workspace
-open Camltac_toolchain
+open Camltac_compilation
 open Camltac_loader
 
 (** {1 Pipelines} *)
