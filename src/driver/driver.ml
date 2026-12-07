@@ -3,7 +3,6 @@
 open Names
 open Camltac_workspace
 open Camltac_compilation
-open Camltac_ppx
 open Camltac_loader
 open Scaffold
 
@@ -23,8 +22,8 @@ let current_args ~state =
   |> add_include_dirs (List.map Compiler.Artifact.dirname modules)
 
 let pp_flag ~workspace ~file ~ppxs snippet =
-  match Preprocessing.select_driver ~workspace ~file ~ppxs ~source:(Snippet.contents snippet) with
-  | Ok driver -> Preprocessing.pp_flag driver
+  match Preprocessor.select ~workspace ~file ~ppxs ~source:(Snippet.contents snippet) with
+  | Ok pp -> Preprocessor.pp_flag pp
   | Error err ->
      CErrors.user_err ~loc:(Snippet.loc snippet)
        Pp.(str "Compilation of PPX driver failed with exit code " ++ int err)
