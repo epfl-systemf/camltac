@@ -1,0 +1,12 @@
+; The output of these tests depends on the version of OCaml: each has a
+; variant for OCaml 4.14, in [NAME.4.14.t].
+
+(cram
+ (applies_to attributes)
+ (enabled_if
+  (>= %{ocaml_version} 5)))
+
+(cram
+ (applies_to attributes.4.14)
+ (enabled_if
+  (< %{ocaml_version} 5)))

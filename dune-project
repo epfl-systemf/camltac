@@ -49,14 +49,8 @@ Camltac is both a tactic and a meta-programming language:
    ppx_rocq
    rocq-mltac2
    ppx_deriving ;; For Camltac Eval
-   ocamlfind))
-
-(package
- (name rocq-camltac-tests)
- (synopsis "Camltac's test suite")
- (depends
-   rocq-camltac
-   rocq-stdlib))
+   ocamlfind
+   (rocq-stdlib :with-test)))
 
 (package
  (name rocq-camltac-examples)
