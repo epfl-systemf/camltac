@@ -6,9 +6,9 @@ TODO: Fix error location.
   $ repl <<'END'
   > Definition x : nat := ocaml:(1).
   > END
-  Toplevel input, characters 30-30:
+  Toplevel input, characters 27-30:
   > Definition x : nat := ocaml:(1).
-  >                               
+  >                            ^^^
   Error:
   The constant 1 has type int but an expression was expected of type
     unit tactic
@@ -18,7 +18,7 @@ In Ltac.
   $ run <<'END'
   > Ltac t := ocaml:(1).
   > END
-  File "./main.v", line 1, characters 0-0:
+  File "./main.v", line 2, characters 18-18:
   Error:
   The constant 1 has type int but an expression was expected of type
     unit tactic
@@ -32,7 +32,7 @@ In Ltac2.
   > Require Import Ltac2.Ltac2.
   > Ltac2 t () := ocaml:(1).
   > END
-  File "./main.v", line 1, characters 0-0:
+  File "./main.v", line 2, characters 0-0:
   Error:
   The constant 1 has type int but an expression was expected of type
     unit tactic
@@ -46,9 +46,9 @@ TODO: Fix error location.
   $ repl <<'END'
   > Definition x : nat := ocaml:(return 1).
   > END
-  Toplevel input, characters 37-37:
+  Toplevel input, characters 27-37:
   > Definition x : nat := ocaml:(return 1).
-  >                                      
+  >                            ^^^^^^^^^^
   Error:
   This expression has type int tactic
   but an expression was expected of type unit tactic

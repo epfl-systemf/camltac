@@ -69,12 +69,11 @@ open struct
   [%@%@%@ocaml.warning "-60"]
   %s
 end
-;;
 |}
 
 let module_aliases aliases =
   match aliases with
-  | [] -> ""
+  | [] -> "open (struct end)"
   | aliases ->
      List.map (fun (name, mangled) -> Format.sprintf "module %s = %s" name mangled) aliases
      |> String.concat "\n  "
@@ -82,7 +81,6 @@ let module_aliases aliases =
 
 let build_scaffold ~aliases ~header ~footer snippet =
   let scaffold = Buffer.create (String.length (Snippet.contents snippet)) in
-  add_segment ~segment:(module_aliases aliases) scaffold;
   add_segment ~segment:header scaffold;
   add_contents snippet scaffold;
   add_segment ~segment:footer scaffold;
@@ -93,14 +91,21 @@ let build_scaffold ~aliases ~header ~footer snippet =
 (** An unlikely name, so that it cannot be confused with regular user code. *)
 let single_value_name = "__x"
 
-let expression_scaffold =
-  Format.sprintf {|let %s = begin|} single_value_name, {|end|}
+let expression_scaffold ~aliases =
+  Format.sprintf {|
+let %s = begin
+  let %s in begin
+    |} single_value_name aliases, {|
+  end
+end|}
 
-let module_scaffold name =
-  {|
+let named_module_scaffold ~aliases name =
+  Format.sprintf {|
 open struct
   module Make () = struct
-    |}, Format.sprintf {|
+    %s
+    ;;
+    |} aliases, Format.sprintf {|
   end
 end
 
@@ -109,14 +114,24 @@ let () = Runtime.Output.register_module %S
 
 include Make ()|} name
 
-let unit_tactic_scaffold =
-  {|let t : unit tactic = begin|}, {|end in Runtime.Output.set_tactic t|}
+let anon_module_scaffold ~aliases =
+  aliases ^ ";;", {||}
 
-let value_tactic_scaffold typ =
-  {|
+let unit_tactic_scaffold ~aliases =
+  Format.sprintf {|
+let t : unit tactic = begin
+  let %s in begin
+    |} aliases, {|
+  end
+end in Runtime.Output.set_tactic t|}
+
+let value_tactic_scaffold ~aliases typ =
+  Format.sprintf {|
 let () = Runtime.Output.set_tactic begin
   let* x = begin
-    |}, Format.sprintf {|
+    let %s in begin
+      |} aliases, Format.sprintf {|
+    end
   end in
   let* env = Tactic.env in
   let* sigma = Tactic.sigma in
@@ -131,12 +146,13 @@ end
 |} typ typ
 
 let make kind ~aliases snippet =
+  let aliases = module_aliases aliases in
   let header, footer =
     match kind with
-    | Expression                  -> expression_scaffold
-    | Module { name = Some name } -> module_scaffold name
-    | Module { name = None }      -> "", ""
-    | Unit_tactic                 -> unit_tactic_scaffold
-    | Value_tactic { typ }        -> value_tactic_scaffold typ
+    | Expression                  -> expression_scaffold ~aliases
+    | Module { name = Some name } -> named_module_scaffold ~aliases name
+    | Module { name = None }      -> anon_module_scaffold ~aliases
+    | Unit_tactic                 -> unit_tactic_scaffold ~aliases
+    | Value_tactic { typ }        -> value_tactic_scaffold ~aliases typ
   in
   build_scaffold ~aliases ~header ~footer snippet
