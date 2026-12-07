@@ -132,7 +132,7 @@ A suggestion.
   >   let value = 1 in ignore (valu + 1)
   >                            ^^^^
   Error: Unbound value valu
-   Did you mean value?
+  Hint:   Did you mean value?
 
 A long type.
 
