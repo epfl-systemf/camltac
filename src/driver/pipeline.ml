@@ -61,14 +61,14 @@ module Make (P: PARAMS) = struct
   let generate_file ~dir ~name : (string, Build_file.t) t = fun contents ->
     Build_file.generate ~workspace ~dir ~name contents
 
-  let compile (mode: Compiler.mode) ~(source : Snippet.t) : (Build_file.t, Compiler.Artifact.t) t = fun build_file ->
+  let compile (mode: Compiler.mode) ?(report_warnings = true) ~(source : Snippet.t) : (Build_file.t, Compiler.Artifact.t) t = fun build_file ->
     let result, diagnostics = Compiler.compile ~args mode build_file in
-    Error_reporter.report_all ~source diagnostics;
+    if report_warnings then Error_reporter.report_all ~source diagnostics;
     match result with
     | Ok artifact -> artifact
     | Error code  ->
-       (* Compilation errors are reported by [Error_reporter], so this
-          case cover other types of errors. *)
+       Error_reporter.report_all ~source diagnostics;
+       (* Fallback to a generic message if [report_all] doesn't already raise. *)
        CErrors.user_err ~loc:(Snippet.loc source)
          Pp.(str "Compilation failed with exit code " ++ int code)
 
@@ -76,21 +76,8 @@ module Make (P: PARAMS) = struct
     State.Synterp.declare ~locality ~name artifact;
     artifact
 
-  let infer_interface ~source : (Build_file.t, Compiler.Artifact.t) t =
-    compile Compiler.Infer_interface ~source
-
-  let infer_tactic_type : (Snippet.t, string) t = fun snippet ->
-    scaffold Scaffold.Expression snippet
-    |> create_source_file
-    |> create_merlin_file
-    |> create_build_file
-    |> infer_interface ~source:snippet
-    |> parse_interface
-    |> Interface.tactic_type
-    |> function
-       | Ok typ    -> typ
-       | Error typ -> CErrors.user_err ~loc:(Snippet.loc snippet)
-           Pp.(str "Expected a value of type _ tactic but got " ++ str typ ++ str " instead.")
+  let infer_interface ?(report_warnings = true) ~source : (Build_file.t, Compiler.Artifact.t) t =
+    compile Compiler.Infer_interface ~report_warnings ~source
 end
 
 let check_module_shadowing state = function

@@ -13,14 +13,6 @@ No term case matches.
   > Camltac Eval ocaml:{{ match%rocq "true" with "?x + ?y" -> return () }}.
   >                                                    ^^
   Warning: unused variable y.
-  Toplevel input, characters 46-48:
-  > Camltac Eval ocaml:{{ match%rocq "true" with "?x + ?y" -> return () }}.
-  >                                               ^^
-  Warning: unused variable x.
-  Toplevel input, characters 51-53:
-  > Camltac Eval ocaml:{{ match%rocq "true" with "?x + ?y" -> return () }}.
-  >                                                    ^^
-  Warning: unused variable y.
   Toplevel input, characters 0-71:
   > Camltac Eval ocaml:{{ match%rocq "true" with "?x + ?y" -> return () }}.
   > ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

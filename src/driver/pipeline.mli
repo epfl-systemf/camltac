@@ -47,17 +47,14 @@ module Make (P : PARAMS) : sig
   val generate_file : dir:string -> name:string -> (string, Build_file.t) t
   (** [generate_file ~dir ~name] copies the source file to a build file. *)
 
-  val compile : Compiler.mode -> source:Snippet.t -> (Build_file.t, Compiler.Artifact.t) t
-  (** [compile mode ~source] compiles the build file. *)
+  val compile : Compiler.mode -> ?report_warnings:bool -> source:Snippet.t -> (Build_file.t, Compiler.Artifact.t) t
+  (** [compile mode ?report_warnings ~source] compiles the build file. *)
 
   val declare_module : locality:Libobject.locality -> name:string option -> Compiler.Artifact.t middleware
   (** [declare_module ~locality ~name] declares a compiled module. *)
 
-  val infer_interface : source:Snippet.t -> (Build_file.t, Compiler.Artifact.t) t
-  (** [infer_interface ~source] infers the interface of a build file. *)
-
-  val infer_tactic_type : (Snippet.t, string) t
-  (** [infer_tactic_type] infers the type of a tactic snippet. *)
+  val infer_interface : ?report_warnings:bool -> source:Snippet.t -> (Build_file.t, Compiler.Artifact.t) t
+  (** [infer_interface ?report_warnings ~source] infers the interface of a build file. *)
 
 end
 
