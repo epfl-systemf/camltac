@@ -85,30 +85,19 @@ module Glob_constr = struct
     return (Printer.pr_glob_constr_env env sigma c)
 end
 
-[%%if rocq <= (9, 2)]
-let merge_ustate = Evd.merge_universe_context
-[%%else]
-let merge_ustate = Evd.merge_ustate
-[%%endif]
-
 module Constr = struct
   type t = constr
-
-  let of_constrexpr e =
-    let* env in
-    let* sigma in
-    let constr, ustate = Constrintern.interp_constr env sigma e in
-    let sigma = merge_ustate sigma ustate in
-    Proofview.Unsafe.tclEVARS sigma >>
-    return constr
 
   let of_glob_constr c =
     let* env in
     let* sigma in
-    let constr, ustate = Pretyping.understand env sigma c in
-    let sigma = merge_ustate sigma ustate in
+    let sigma, constr = Pretyping.understand_tcc ~flags:Pretyping.all_and_fail_flags env sigma c in
     Proofview.Unsafe.tclEVARS sigma >>
     return constr
+
+  let of_constrexpr e =
+    let* glob_constr = Glob_constr.of_constrexpr e in
+    of_glob_constr glob_constr
 
   let print c =
     let* env in
