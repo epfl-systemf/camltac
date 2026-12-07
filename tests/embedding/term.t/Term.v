@@ -60,13 +60,15 @@ Polymorphic Definition poly (A : Type) : Type := ocaml:{{
   let* env = Tactic.env in
   Tactics.exact_check (Ltac2.Control.hyp env {%ident| A |})
 }}.
-Check (poly nat).
+Check (eq_refl : poly nat = nat).
 
 (** Printing shows the source. *)
 Ltac print_me := idtac; exact ocaml:(T.nat_of 1).
 Print Ltac print_me.
 
-Abbreviation inner :=
+Set Warnings "-notation-for-abbreviation".
+
+Notation inner :=
   (ocaml:{{ let* c = {%constr| 0 |} in Ltac2.exact_no_check c }} : nat)
   (only parsing).
 Camltac Eval ocaml:{{ {%constr| inner |} }}.

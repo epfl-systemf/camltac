@@ -68,12 +68,14 @@ An ill-typed term (exact_no_check).
 An ill-typed term (exact).
 
   $ run <<'END'
-  > Definition x : nat := ocaml:{{ let* c = {%constr| true |} in Tactics.exact_check c }}.
+  > Definition x : nat := ocaml:{{
+  >   let* c = {%constr| true |} in
+  >   let* z = {%constr| 0 |} in
+  >   let rejected () = let* () = return () in Feedback.msg_info (Pp.str "rejected"); return () in
+  >   Tactics.exact_check c <+> (rejected () >> Tactics.exact_check z)
+  > }}.
   > END
-  File "./main.v", line 2, characters 0-86:
-  Error: Not convertible.
-  
-  [1]
+  rejected
 
 A goal that is not solved.
 

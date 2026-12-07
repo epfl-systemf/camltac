@@ -2,7 +2,7 @@ From Camltac Require Import Camltac.
 
 (** To test backtracking, we use [Restart] in proof-mode instead of [Undo]
     because [Undo] says "cannot undo". *)
-Set Warnings "-undo-batch-mode".
+Set Warnings "-undo-batch-mode,-missing-proof-command".
 
 Goal True.
 Proof.

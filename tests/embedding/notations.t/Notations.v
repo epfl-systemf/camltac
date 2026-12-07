@@ -1,8 +1,10 @@
 Require Import Camltac.Camltac.
 Require Import Ltac2.Ltac2.
 
+Set Warnings "-notation-for-abbreviation".
+
 (** Term notations, used twice and nested in other terms. *)
-Abbreviation answer :=
+Notation answer :=
   (ocaml:{{ let* c = {%constr| 42 |} in Ltac2.exact_no_check c }} : nat)
   (only parsing).
 
@@ -17,12 +19,12 @@ Check (eq_refl : ignoring 1 = 2).
 Check (eq_refl : ignoring 5 = 6).
 
 (** Nested notations. *)
-Abbreviation twice := (answer + answer) (only parsing).
+Notation twice := (answer + answer) (only parsing).
 Check (eq_refl : twice = 84).
 
 (** A name bound around the use does not affect names in the quotation. *)
 Definition value := 1.
-Abbreviation get_value :=
+Notation get_value :=
   (ocaml:{{ let* c = {%constr| value |} in Ltac2.exact_no_check c }} : nat)
   (only parsing).
 Check (eq_refl : (let value := 2 in get_value) = 1).

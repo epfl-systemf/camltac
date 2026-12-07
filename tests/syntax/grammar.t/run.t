@@ -53,22 +53,19 @@ A missing quotation.
   Error:
   Syntax error: 'Check' or 'Load' or 'Module' or 'Run' or 'Eval' expected after 'Camltac' (in [command]).
 
+The lexer error for these depends on the version of Rocq, so only the presence
+of an error is checked.
+
 An unclosed quotation.
 
-  $ repl <<'END'
+  $ repl <<'END' | grep -c '^Error'
   > Camltac Run ocaml:(assert true.
   > END
-  Toplevel input, characters 12-31:
-  > Camltac Run ocaml:(assert true.
-  >             ^^^^^^^^^^^^^^^^^^^
-  Error: Syntax Error: Lexer: Unterminated quotation
+  1
 
 Mismatched delimiters.
 
-  $ repl <<'END'
+  $ repl <<'END' | grep -c '^Error'
   > Camltac Run ocaml:(assert true].
   > END
-  Toplevel input, characters 12-32:
-  > Camltac Run ocaml:(assert true].
-  >             ^^^^^^^^^^^^^^^^^^^^
-  Error: Syntax Error: Lexer: Unterminated quotation
+  1

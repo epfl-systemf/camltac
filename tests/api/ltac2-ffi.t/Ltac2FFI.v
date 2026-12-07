@@ -12,7 +12,9 @@ Camltac Run ocaml:{{
   define "tactic_value" (int @-> tac int) (fun n -> return (n + 1));
   define "tactic_failure" (unit @-> tac unit)
     (fun () -> fail (Pp.str "from OCaml"));
-  define "call_back" (fun1 int int @-> int @-> tac int) (fun f n -> f n)
+  define "call_back" (closure @-> int @-> tac int) (fun f n ->
+    let* v = Ltac2_plugin.Tac2val.apply f [of_int n] in
+    return (to_int v))
 }}.
 
 Ltac2 @external zero_args : unit -> int := "rocq-camltac.plugin.runtime" "zero_args".

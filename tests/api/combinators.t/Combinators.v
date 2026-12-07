@@ -42,7 +42,6 @@ Qed.
 Goal True.
 Proof.
   ocaml:(abstract ~name:(Names.Id.of_string "named_subproof") (C.prove ())).
-  Show Proof.
 Qed.
 
 Definition transparent_proof : True.

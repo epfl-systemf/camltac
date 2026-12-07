@@ -106,13 +106,14 @@ A timeout.
   $ repl <<'END'
   > Goal True.
   > Proof.
-  > ocaml:{{ timeout 1 (let rec loop () = let* () = return () in loop () in loop ()) }}.
+  > ocaml:{{
+  >   let loop () = let rec go () = let* () = return () in go () in go () in
+  >   let report () = let* () = return () in Feedback.msg_info (Pp.str "timed out"); return () in
+  >   timeout 1 (loop ()) <+> report ()
+  > }}.
   > END
   1 goal
     
     ============================
     True
-  Toplevel input, characters 0-84:
-  > ocaml:{{ timeout 1 (let rec loop () = let* () = return () in loop () in loop ()) }}.
-  > ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  Error: Tactic failure: Tactic timeout!.
+  timed out

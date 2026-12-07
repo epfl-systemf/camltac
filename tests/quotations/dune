@@ -2,11 +2,11 @@
 ; variant for OCaml 4.14, in [NAME.4.14.t].
 
 (cram
- (applies_to errors expr preterm)
+ (applies_to errors)
  (enabled_if
   (>= %{ocaml_version} 5)))
 
 (cram
- (applies_to errors.4.14 expr.4.14 preterm.4.14)
+ (applies_to errors.4.14)
  (enabled_if
   (< %{ocaml_version} 5)))

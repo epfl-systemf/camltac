@@ -8,7 +8,9 @@ Require Ltac2.Ltac2.
 }}.
 
 Definition from_term : nat := ocaml:(Helper.exact_nat 0).
-Abbreviation from_notation := (ocaml:(Helper.exact_nat 1) : nat) (only parsing).
+Set Warnings "-notation-for-abbreviation".
+
+Notation from_notation := (ocaml:(Helper.exact_nat 1) : nat) (only parsing).
 Ltac from_ltac := ocaml:(Helper.exact_nat 1).
 
 Module L2.
