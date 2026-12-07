@@ -31,12 +31,18 @@ module Custom_driver = struct
     let hash = Digest.to_hex (Digest.string (String.concat "," ppxs)) in
     let driver = Build_file.generate ~workspace ~dir:(".ppx" / file / hash) ~name:"ppx.ml" contents in
     (* We compile in bytecode mode since it links much faster than native. *)
-    Ocamlfind.ocamlc
+    let result, diagnostics = Ocamlfind.ocamlc
       ~native:false
       ~packages:(["ppxlib"; "ppx_rocq"] @ ppxs)
       ~extra_args:["-predicates"; "ppx_driver"]
       Ocamlfind.(Executable { linkpkg = true; linkall = true })
-      driver
+      (Build_file.resolve driver)
+    in
+    ignore diagnostics; (* We can't report them correctly. *)
+    match result with
+    | Ok out -> Ok (Build_file.unsafe_of_path ~workspace
+                      (Filesystem.Path.relativize_if_under ~dir:(Workspace.root workspace) out))
+    | Error _ as e -> e
 end
 
 (** {2 Caching}
@@ -66,8 +72,4 @@ let memoize ~key f =
 
 let build_custom ~workspace ~file ~ppxs =
   let key = List.sort_uniq String.compare ppxs in
-  memoize ~key
-    (fun ppxs ->
-      let result, diagnostics = Custom_driver.build ~workspace ~file ~ppxs in
-      ignore diagnostics; (* We can't report them correctly. *)
-      result)
+  memoize ~key (fun ppxs -> Custom_driver.build ~workspace ~file ~ppxs)

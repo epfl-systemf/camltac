@@ -1,5 +1,6 @@
 (** Build directives. *)
 
+open Camltac_compilation
 open Camltac_toolchain
 
 (** {1 Build directives} *)

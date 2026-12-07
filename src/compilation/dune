@@ -1,0 +1,7 @@
+(library
+ (name camltac_compilation)
+ (public_name rocq-camltac.plugin.compilation)
+ (synopsis "OCaml compilation for Camltac snippets")
+ (libraries
+   rocq-camltac.plugin.toolchain
+   rocq-camltac.plugin.workspace))

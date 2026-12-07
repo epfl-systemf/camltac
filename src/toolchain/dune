@@ -3,6 +3,9 @@
  (public_name rocq-camltac.plugin.toolchain)
  (synopsis "OCaml toolchain utilities")
  (libraries
-   rocq-camltac.plugin.workspace
-   findlib)
+   findlib
+   ;; TODO: These two dependencies are used only to find ocamlfind from
+   ;; Rocq's configuration. It would be nice to remove them.
+   rocq-runtime.boot
+   rocq-runtime.lib)
  (preprocess (pps ppx_optcomp -- -cookie "ppx_optcomp.env=env ~rocq:(Defined (%{rocq:version.major}, %{rocq:version.minor}))")))

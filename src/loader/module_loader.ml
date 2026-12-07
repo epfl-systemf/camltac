@@ -1,6 +1,6 @@
 (** Module loader. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 
 (** {1 Loading modules} *)
 

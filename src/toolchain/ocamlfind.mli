@@ -1,7 +1,5 @@
 (** Low-level interface to [ocamlfind]. *)
 
-open Camltac_workspace
-
 (** {1 [ocamlfind ocamlc]} *)
 
 (** Compilation mode. *)
@@ -28,11 +26,13 @@ val ocamlc :
   ?pp:string ->
   ?extra_args:string list ->
   mode ->
-  Build_file.t ->
-  (Build_file.t, int) result * Diagnostic.t list
+  string ->
+  (string, int) result * Diagnostic.t list
 (** [ocamlc mode impl] runs [ocamlfind ocamlc] on the [impl] file
     according to [mode], returning either [Ok output] or [Error code]
     along with a list of diagnostics.
+
+    [output] is always an absolute path.
 
     @param native (default = [Dynlink.is_native])
       Whether to use the native compiler or not.

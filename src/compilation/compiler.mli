@@ -1,6 +1,7 @@
 (** High-level interface to the OCaml compiler. *)
 
 open Camltac_workspace
+open Camltac_toolchain
 open Filesystem
 
 (** {1 Compilation artifacts}

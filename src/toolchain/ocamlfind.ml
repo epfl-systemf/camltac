@@ -1,7 +1,5 @@
 (** Low-level interface to [ocamlfind]. *)
 
-open Camltac_workspace
-
 (** {1 [ocamlfind]} *)
 
 [%%if rocq >= (9, 1)]
@@ -53,7 +51,8 @@ let compilation_args
       ~extra_args
       mode
       impl =
-  let out = Build_file.with_extension (output_extension mode ~native) impl in
+  let out = Filename.remove_extension impl ^ output_extension mode ~native in
+  let out = if Filename.is_relative out then Filename.concat (Sys.getcwd ()) out else out in
   let args =
      (match mode, native with
       | Shared_library _, true  -> ["-shared"]
@@ -61,8 +60,8 @@ let compilation_args
       | Executable _    , _     -> []
       | Compile_only    , _     -> ["-c"]
       | Infer_interface , _     -> ["-i"])
-    @ ["-impl"; Filesystem.Path.relativize_if_under ~dir:(Sys.getcwd ()) (Build_file.resolve impl)]
-    @ (if mode <> Infer_interface then ["-o"; Build_file.resolve out] else [])
+    @ ["-impl"; impl]
+    @ (if mode <> Infer_interface then ["-o"; out] else [])
     @ (match optimize, native with
       | Some `O2, true -> ["-O2"]
       | Some `O3, true -> ["-O3"]
@@ -89,7 +88,7 @@ let compilation_args
 (** {2 Calling the compiler} *)
 
 let ocamlc
-      ?(native = Dynlink.is_native)
+      ?(native = (Sys.backend_type = Sys.Native))
       ?(packages = [])
       ?(include_dirs = [])
       ?(open_modules = [])
@@ -112,10 +111,10 @@ let ocamlc
   (* The output of [Infer_interface] is printed on the standard output. *)
   let stdout =
     match mode with
-    | Infer_interface -> Some (Build_file.resolve out)
+    | Infer_interface -> Some out
     | _               -> None
   in
-  let stderr = Build_file.resolve (Build_file.with_extension ".stderr" out) in
+  let stderr = Filename.remove_extension out ^ ".stderr" in
   let get_diagnostics () = In_channel.with_open_text stderr Diagnostic.parse in
   match run_ocamlfind ?stdout ~stderr (compiler :: args) with
   | Ok ()      -> Ok out, get_diagnostics ()

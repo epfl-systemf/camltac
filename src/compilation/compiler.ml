@@ -1,6 +1,7 @@
 (** High-level interface to the OCaml compiler. *)
 
 open Camltac_workspace
+open Camltac_toolchain
 
 (** {1 Compilation artifacts} *)
 
@@ -27,17 +28,21 @@ type mode = Ocamlfind.mode =
   | Infer_interface
 
 let compile ~(args: Compilation_args.t) mode (impl: Build_file.t) =
+  let workspace = Build_file.workspace impl in
+  let absolute_impl = Build_file.resolve impl in
   let result, diagnostics =
     Ocamlfind.ocamlc
       ~packages:(args.packages)
-      ~include_dirs:(Filename.dirname (Build_file.resolve impl) :: args.include_dirs)
+      ~include_dirs:(Filename.dirname absolute_impl :: args.include_dirs)
       ~open_modules:(args.open_modules)
       ~optimize:(`O3)
       ~extra_args:("-no-alias-deps" :: "-short-paths" :: args.extras)
       ?pp:args.pp
       mode
-      impl
+      absolute_impl
   in
   match result with
-  | Ok out     -> Ok Artifact.{ file = out; dependencies = args.packages }, diagnostics
+  | Ok out ->
+     let out = Build_file.unsafe_of_path ~workspace (Filesystem.Path.relativize_if_under ~dir:(Workspace.root workspace) out) in
+     Ok Artifact.{ file = out; dependencies = args.packages }, diagnostics
   | Error code -> Error code, diagnostics

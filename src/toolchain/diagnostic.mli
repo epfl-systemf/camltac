@@ -6,7 +6,7 @@
 type t =
   { loc      : location option; (** Location of the diagnostic. *)
     severity : severity;        (** Severity. *)
-    message  : Pp.t             (** Formatted message. *)
+    message  : string           (** Message. *)
   }
 
 (** Locations as printed by the OCaml compiler. Lines are 1-based,

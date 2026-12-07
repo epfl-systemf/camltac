@@ -2,7 +2,7 @@
 
 open Names
 open Camltac_workspace
-open Camltac_toolchain
+open Camltac_compilation
 open Camltac_ppx
 open Camltac_loader
 open Scaffold

@@ -3,7 +3,7 @@
     This module loads compiled OCaml modules into the running Rocq
     process and runs their initializers. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 
 (** {1 Loading modules}
 

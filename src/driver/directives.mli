@@ -1,6 +1,6 @@
 (** Build directives. *)
 
-open Camltac_toolchain
+open Camltac_compilation
 
 (** A build directive describes how a snippet should be
     compiled. Directives may currently specify libraries, preprocessors,

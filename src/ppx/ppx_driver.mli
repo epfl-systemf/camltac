@@ -5,7 +5,6 @@
 
 open Camltac_workspace
 open Filesystem
-open Camltac_toolchain
 
 (** {1 Preprocessor drivers} *)
 
