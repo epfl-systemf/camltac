@@ -45,7 +45,7 @@ let get_quotation_contents ~loc ~prefix q =
 let check_module_name_char ~loc = function
   | 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' | '\'' -> ()
   | c ->
-     CErrors.user_err ~loc (Pp.(str "Character '" ++ str (String.make 1 c) ++ str "' is not allowed in an OCaml module name."))
+     CErrors.user_err ~loc (Pp.(str "Character " ++ str (Format.sprintf "%C" c) ++ str " is not allowed in an OCaml module name."))
 
 let check_module_name ~loc (name: string) =
   match String.get name 0 with

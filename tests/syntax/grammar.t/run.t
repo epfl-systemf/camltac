@@ -29,7 +29,7 @@ A non-ASCII character.
   Toplevel input, characters 23-24:
   > Camltac Module CafÎ± := ocaml:(()).
   >                       ^
-  Error: Character 'Î' is not allowed in an OCaml module name.
+  Error: Character '\206' is not allowed in an OCaml module name.
 
 A missing ":=".
 
