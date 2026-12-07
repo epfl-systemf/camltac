@@ -3,4 +3,4 @@
        : nat
   recovered
   refl : unit -> unit
-  refl := fun _ => Ltac2.reflexivity
+  refl := fun _ => ocaml:(Ltac2.reflexivity)
