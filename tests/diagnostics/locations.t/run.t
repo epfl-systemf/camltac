@@ -162,7 +162,6 @@ With [rocq c], the location is a file and a line.
   The constructor true has type bool
   but an expression was expected of type int
   
-  
   [1]
 
 In a loaded or checked file, the location is in the OCaml file.
@@ -176,7 +175,6 @@ In a loaded or checked file, the location is in the OCaml file.
   The constructor true has type bool
   but an expression was expected of type int
   
-  
   [1]
 
   $ run <<'END'
@@ -186,6 +184,5 @@ In a loaded or checked file, the location is in the OCaml file.
   Error:
   The constructor true has type bool
   but an expression was expected of type int
-  
   
   [1]

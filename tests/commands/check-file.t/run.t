@@ -12,5 +12,4 @@ No module is declared.
   File "./declared.v", line 3, characters 28-38:
   Error: Unbound value Lib.double
   
-  
   [1]

@@ -158,11 +158,9 @@ NOTE: compiler flags are not propagated to dependents. A module compiled with
   Warning:
   no valid cmi file was found
   in path for module Main_0__0. Main_0__0 uses recursive types
-  
   File "./main.v", line 1, characters 0-0:
   Error:
   Invalid import of Main_0__0, which uses recursive types.
   The compilation flag -rectypes is required
-  
   
   [1]

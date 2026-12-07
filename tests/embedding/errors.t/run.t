@@ -23,7 +23,6 @@ In Ltac.
   The constant 1 has type int but an expression was expected of type
     unit tactic
   
-  
   [1]
 
 In Ltac2.
@@ -36,7 +35,6 @@ In Ltac2.
   Error:
   The constant 1 has type int but an expression was expected of type
     unit tactic
-  
   
   [1]
 
