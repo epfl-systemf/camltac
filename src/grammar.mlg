@@ -87,7 +87,7 @@ GLOBAL:
   ;
 END
 
-VERNAC ARGUMENT EXTEND ocaml
+VERNAC ARGUMENT EXTEND ocaml_snippet
 | [ ocaml_code(c) ] -> { c }
 END
 
@@ -105,7 +105,7 @@ VERNAC ARGUMENT EXTEND ocaml_file
 END
 
 VERNAC COMMAND EXTEND CamltacEval CLASSIFIED AS QUERY
-| ![proof_opt_query] [ "Camltac" "Eval" ocaml(snippet) ]
+| ![proof_opt_query] [ "Camltac" "Eval" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
      { Driver.Command.(synterp Eval snippet) }
   -> { fun ~pstate:proof ->
@@ -115,7 +115,7 @@ END
 VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
 | #[ locality = Attributes.hint_locality;
      directives = Directives.attribute ]
-   [ "Camltac" "Run" ocaml(snippet) ]
+   [ "Camltac" "Run" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
      { let cmd = Driver.Command.Module { name = None; locality; directives } in
        Driver.Command.synterp cmd snippet }
@@ -123,7 +123,7 @@ VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
 
 | #[ locality = Attributes.hint_locality;
      directives = Directives.attribute ]
-   [ "Camltac" "Module" ocaml_module(m) ":=" ocaml(snippet) ]
+   [ "Camltac" "Module" ocaml_module(m) ":=" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
      { let cmd = Driver.Command.Module { name = Some m; locality; directives } in
        Driver.Command.synterp cmd snippet }
@@ -144,7 +144,7 @@ VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
 END
 
 VERNAC COMMAND EXTEND CamltacCheck CLASSIFIED AS QUERY
-| [ "Camltac" "Check" ocaml(snippet) ]
+| [ "Camltac" "Check" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
      { Driver.Command.(synterp Check_expression snippet) }
   -> { Driver.Command.interp synterp_result }

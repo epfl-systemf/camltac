@@ -9,5 +9,5 @@
        : several = (1, 2)
   eq_refl : poly nat = nat
        : poly nat = nat
-  Ltac print_me := idtac; exact ocaml-in-term:(T.nat_of 1)
+  Ltac print_me := idtac; exact ocaml:(T.nat_of 1)
   - : constr = (0 : nat)
