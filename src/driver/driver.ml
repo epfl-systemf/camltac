@@ -193,10 +193,8 @@ module Tactic = struct
 
   let interp { source; env; artifact } =
     let artifact = State.Logical_artifact.to_physical artifact in
-    Runtime.Environment.set_env env;
-    Fun.protect
-      (fun () -> Pipeline.load_tactic artifact)
-      ~finally:Runtime.Environment.unset_env
+    let tactic, _ = Runtime.Environment.with_env ~env (fun () -> Pipeline.load_tactic artifact) in
+    tactic
 
   (** {2 Printers} *)
 
