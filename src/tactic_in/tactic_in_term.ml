@@ -1,8 +1,7 @@
 (** Support for tactic-in-terms using Rocq's generic argument mecanism. *)
 
 open Camltac_workspace
-open Camltac_driver
-open Driver
+open Camltac_build
 open Names
 
 (** {1 Tactic-in-terms} *)
@@ -37,7 +36,7 @@ open Names
 
 [%%if rocq >= (9, 3)]
 
-let wit_ocaml_in_term : (Tactic.raw, Tactic.glob) GenConstr.tag =
+let wit_ocaml_in_term : (Embedded_tactic.raw, Embedded_tactic.glob) GenConstr.tag =
   GenConstr.create "ocaml"
 
 let make ?loc raw =
@@ -45,7 +44,7 @@ let make ?loc raw =
 
 [%%else]
 
-let wit_ocaml_in_term : (Tactic.raw, Tactic.glob, Util.Empty.t) Genarg.genarg_type =
+let wit_ocaml_in_term : (Embedded_tactic.raw, Embedded_tactic.glob, Util.Empty.t) Genarg.genarg_type =
   Genarg.make0 "ocaml"
 
 let make ?loc raw =
@@ -54,12 +53,12 @@ let make ?loc raw =
 [%%endif]
 
 let from_ocaml snippet =
-  let raw = Driver.Tactic.embed snippet in
+  let raw = Embedded_tactic.embed snippet in
   make ~loc:(Snippet.loc snippet) raw
 
 (** {2 Internalization} *)
 
-let intern ?loc:_ = Driver.Tactic.globalize
+let intern ?loc:_ = Embedded_tactic.globalize
 
 [%%if rocq >= (9, 3)]
 let () = Genintern.register_intern_constr wit_ocaml_in_term intern
@@ -72,14 +71,14 @@ let () =
 (** {2 Module substitution} *)
 
 [%%if rocq >= (9, 3)]
-let () = Gensubst.register_constr_subst wit_ocaml_in_term Driver.Tactic.mod_subst
+let () = Gensubst.register_constr_subst wit_ocaml_in_term Embedded_tactic.mod_subst
 [%%else]
-let () = Gensubst.register_subst0 wit_ocaml_in_term Driver.Tactic.mod_subst
+let () = Gensubst.register_subst0 wit_ocaml_in_term Embedded_tactic.mod_subst
 [%%endif]
 
 (** {2 Notation substitution} *)
 
-let subst_notation _ map glob = Driver.Tactic.subst_notation_vars map glob
+let subst_notation _ map glob = Embedded_tactic.subst_notation_vars map glob
 
 [%%if rocq >= (9, 1)]
 let () = Genintern.register_ntn_subst0 wit_ocaml_in_term subst_notation
@@ -102,7 +101,7 @@ let refine_by_tactic = Proof.refine_by_tactic
 
 let () =
   let interp ?loc:_ ~poly genv sigma tycon tactic =
-    let tac: unit Proofview.tactic = Driver.Tactic.interp tactic in
+    let tac: unit Proofview.tactic = Embedded_tactic.interp tactic in
     let name = Names.Id.of_string "camltac" in
     let sigma, concl = match tycon with
       | Some ty -> sigma, ty
@@ -119,10 +118,10 @@ let () =
 open Genprint
 
 let raw_printer raw =
-  PrinterBasic (fun env sigma -> Driver.Tactic.print_raw env sigma raw)
+  PrinterBasic (fun env sigma -> Embedded_tactic.print_raw env sigma raw)
 
 let glob_printer glob =
-  PrinterBasic (fun env sigma -> Driver.Tactic.print_glob env sigma glob)
+  PrinterBasic (fun env sigma -> Embedded_tactic.print_glob env sigma glob)
 
 [%%if rocq <= (9, 2)]
 let () = Genprint.register_noval_print0 wit_ocaml_in_term raw_printer glob_printer

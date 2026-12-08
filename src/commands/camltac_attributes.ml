@@ -1,38 +1,11 @@
-(** Build directives. *)
+(** Rocq attributes for Camltac commands. *)
 
-open Camltac_compilation
+open Camltac_build
+open Build_directives
 open Camltac_toolchain
-
-(** {1 Build directives} *)
-
-type t =
-  { libraries        : string list;
-    ppx              : string list;
-    compiler_options : string list;
-  }
-
-let empty =
-  { libraries        = [];
-    ppx              = [];
-    compiler_options = []
-  }
-
-let eval_directives =
-  { libraries        = [];
-    ppx              = ["ppx_deriving.show"];
-    compiler_options = []
-  }
-
-let extend_args directives args =
-  let open Compilation_args in
-  args
-  |> add_packages directives.libraries
-  |> add_packages (List.concat_map Ocaml_packages.ppx_runtime_deps directives.ppx)
-  |> add_extras directives.compiler_options
-
-(** {1 Rocq attributes} *)
-
 open Attributes
+
+(** {1 Directives attribute} *)
 
 (** {2 Flag parsing} *)
 
@@ -82,7 +55,7 @@ let check_compiler_option ?loc flag =
 
 (** {2 Attribute} *)
 
-let attribute : t attribute =
+let directives : t attribute =
   let open Attributes.Notations in
   let packages name =
     attribute_of_list [name, string_list_parser ~check:check_package]

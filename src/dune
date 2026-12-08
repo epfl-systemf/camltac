@@ -6,7 +6,7 @@
    rocq-camltac.plugin.runtime
    rocq-camltac.plugin.api
    rocq-camltac.plugin.state
-   rocq-camltac.plugin.driver
+   rocq-camltac.plugin.commands
    rocq-camltac.plugin.tactic_in))
 
 (rocq.pp

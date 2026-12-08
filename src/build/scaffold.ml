@@ -1,5 +1,7 @@
 (** Scaffolding snippets. *)
 
+open Camltac_compilation
+
 (** {1 Scaffolding} *)
 
 type kind =
@@ -88,14 +90,11 @@ let build_scaffold ~aliases ~header ~footer snippet =
 
 (** {2 Scaffolds} *)
 
-(** An unlikely name, so that it cannot be confused with regular user code. *)
-let single_value_name = "__x"
-
 let expression_scaffold ~aliases =
   Format.sprintf {|
 let %s = begin
   let %s in begin
-    |} single_value_name aliases, {|
+    |} Interface.single_value_name aliases, {|
   end
 end|}
 
