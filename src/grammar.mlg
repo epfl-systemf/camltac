@@ -2,7 +2,8 @@ DECLARE PLUGIN "rocq-camltac.plugin"
 
 {
 open Camltac_workspace
-open Camltac_driver
+open Camltac_commands
+open Camltac_build
 open Camltac_tactic_in
 open Names
 
@@ -109,30 +110,27 @@ END
 VERNAC COMMAND EXTEND CamltacEval CLASSIFIED AS QUERY
 | ![proof_opt_query] [ "Camltac" "Eval" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
-     { Driver.Command.(synterp Eval snippet) }
-  -> { fun ~pstate:proof ->
-       Driver.Command.interp ?proof synterp_result }
+     { Eval.synterp snippet }
+  -> { fun ~pstate:proof -> Eval.interp ?proof synterp_result }
 END
 
 VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
 | #[ locality = Attributes.hint_locality;
-     directives = Directives.attribute ]
+     directives = Camltac_attributes.directives ]
    [ "Camltac" "Run" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
-     { let cmd = Driver.Command.Module { name = None; locality; directives } in
-       Driver.Command.synterp cmd snippet }
-  -> { Driver.Command.interp synterp_result }
+     { Module.(synterp { name = None; locality; directives } snippet) }
+  -> { Module.interp synterp_result }
 
 | #[ locality = Attributes.hint_locality;
-     directives = Directives.attribute ]
+     directives = Camltac_attributes.directives ]
    [ "Camltac" "Module" ocaml_module(m) ":=" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
-     { let cmd = Driver.Command.Module { name = Some m; locality; directives } in
-       Driver.Command.synterp cmd snippet }
-  -> { Driver.Command.interp synterp_result }
+     { Module.(synterp { name = Some m; locality; directives } snippet) }
+  -> { Module.interp synterp_result }
 
 | #[ locality = Attributes.hint_locality;
-     directives = Directives.attribute ]
+     directives = Camltac_attributes.directives ]
    [ "Camltac" "Load" ocaml_file(file) ]
   SYNTERP AS synterp_result
      { let file, loc = file in
@@ -141,16 +139,15 @@ VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
        let snippet = Snippet.of_file ~file contents in
        let name = Filesystem.Path.module_name file in
        check_module_name ~loc name;
-       let cmd = Driver.Command.Module { name = Some (name, loc); locality; directives } in
-       Driver.Command.synterp cmd snippet }
-  -> { Driver.Command.interp synterp_result }
+       Module.(synterp { name = Some (name, loc); locality; directives } snippet) }
+  -> { Module.interp synterp_result }
 END
 
 VERNAC COMMAND EXTEND CamltacCheck CLASSIFIED AS QUERY
 | [ "Camltac" "Check" ocaml_snippet(snippet) ]
   SYNTERP AS synterp_result
-     { Driver.Command.(synterp Check_expression snippet) }
-  -> { Driver.Command.interp synterp_result }
+     { Check.Expression.synterp snippet }
+  -> { Check.Expression.interp synterp_result }
 
 | [ "Camltac" "Check" ocaml_module(m) ]
   SYNTERP AS synterp_result
@@ -158,14 +155,14 @@ VERNAC COMMAND EXTEND CamltacCheck CLASSIFIED AS QUERY
        let module_name, loc = m in
        let file = file_of_loc loc in
        let snippet = Snippet.make ~loc ~file (Format.sprintf "include %s" module_name) in
-       Driver.Command.(synterp Check_module snippet) }
-  -> { Driver.Command.interp synterp_result }
+       Check.Module.synterp snippet }
+  -> { Check.Module.interp synterp_result }
 
 | [ "Camltac" "Check" ocaml_file(file) ]
   SYNTERP AS synterp_result
      { let file, loc = file in
        let contents = Filesystem.read_or_error ~loc file in
        let snippet = Snippet.of_file ~file contents in
-       Driver.Command.(synterp Check_module snippet) }
-  -> { Driver.Command.interp synterp_result }
+       Check.Module.synterp snippet }
+  -> { Check.Module.interp synterp_result }
 END

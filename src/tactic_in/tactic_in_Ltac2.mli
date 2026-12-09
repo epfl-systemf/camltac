@@ -1,6 +1,6 @@
 (** Support for OCaml tactics in Ltac2. *)
 
-open Camltac_workspace
+open Camltac_build
 open Ltac2_plugin
 
 (** This interface is minimalistic on purpose, as the implementation

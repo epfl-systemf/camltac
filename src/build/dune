@@ -1,9 +1,8 @@
 (library
- (name camltac_driver)
- (synopsis "Camltac's main driver")
- (public_name rocq-camltac.plugin.driver)
+ (name camltac_build)
+ (public_name rocq-camltac.plugin.build)
+ (synopsis "Build process for Camltac snippets")
  (libraries
    rocq-camltac.plugin.state
-   rocq-camltac.plugin.compilation
-   rocq-runtime.vernac)
+   rocq-camltac.plugin.compilation)
  (preprocess (pps ppx_optcomp -- -cookie "ppx_optcomp.env=env ~rocq:(Defined (%{rocq:version.major}, %{rocq:version.minor}))")))

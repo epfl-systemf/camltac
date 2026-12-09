@@ -1,5 +1,6 @@
 (** OCaml code snippets. *)
 
+open Camltac_workspace
 open Filesystem
 
 (** {1 Snippets}

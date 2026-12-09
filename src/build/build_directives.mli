@@ -20,7 +20,7 @@ open Camltac_compilation
 (** {1 Build directives} *)
 
 (** Type of build directives. *)
-type t = private
+type t =
   { libraries        : string list; (** Libraries to link. *)
     ppx              : string list; (** Preprocessors to use. *)
     compiler_options : string list; (** Extra compilation flags. *)
@@ -37,8 +37,3 @@ val extend_args : t -> Compilation_args.t -> Compilation_args.t
 (** [extend_args directives args] adds the libraries and PPX runtime
     dependencies of [directives] to the packages of [args], and appends
     its compiler options after the extra options of [args]. *)
-
-(** {1 Rocq attributes} *)
-
-val attribute : t Attributes.attribute
-(** [attribute] is the attribute used to parse build directives. *)

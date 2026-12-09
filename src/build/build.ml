@@ -1,0 +1,131 @@
+(** Build process for Camltac snippets.
+
+    This module orchestrates the build process for Camltac snippets by
+    calling the compiler with the right context. *)
+
+open Camltac_workspace
+open Camltac_compilation
+open Camltac_loader
+
+(** {1 Context} *)
+
+type ctxt =
+  { (* Environment *)
+    workspace : Workspace.t;
+    file : Filesystem.Path.t;
+    args : Compilation_args.t;
+
+    (* State *)
+    loaded_units : CString.Set.t;
+    aliases : (string * string) list;
+  }
+
+let default_args =
+  let open Compilation_args in
+  empty
+  |> add_packages ["rocq-camltac.plugin.runtime"; "rocq-camltac.plugin.api"; "ppx_rocq.runtime"]
+  |> add_open_modules ["Api"; "Prelude"]
+
+let current_args ~state =
+  let modules = State.Synterp.artifacts state in
+  let open Compilation_args in
+  default_args
+  |> add_packages (List.concat_map Compiler.Artifact.dependencies modules)
+  |> add_include_dirs (List.map Compiler.Artifact.dirname modules)
+
+let pp_flag ~workspace ~file ~ppxs snippet =
+  match Preprocessor.select ~workspace ~file ~ppxs ~source:(Snippet.contents snippet) with
+  | Ok pp -> Preprocessor.pp_flag pp
+  | Error err ->
+     CErrors.user_err ~loc:(Snippet.loc snippet)
+       Pp.(str "Compilation of PPX driver failed with exit code " ++ int err)
+
+let compilation_args ~workspace ~file ~directives ~state snippet =
+  current_args ~state
+  |> Build_directives.extend_args directives
+  |> Compilation_args.add_pp (pp_flag ~workspace ~file ~ppxs:directives.Build_directives.ppx snippet)
+
+let current_context ?(directives = Build_directives.empty) snippet =
+  let state        = State.Synterp.current () in
+  let workspace    = Workspace.at (State.Current_library.cwd ()) in
+  let file         = State.Current_library.top_module_name () in
+  let aliases      = CString.Map.bindings (State.Synterp.module_name_map state) in
+  let args         = compilation_args ~workspace ~file ~directives ~state snippet in
+  let loaded_units = Loader.loaded_units () in
+  { workspace; file; args; aliases; loaded_units }
+
+(** {1 Common build steps} *)
+
+let scaffold ~ctxt kind snippet =
+  let aliases = ctxt.aliases in
+  Scaffold.make kind ~aliases snippet
+
+let create_source_file ~ctxt contents =
+  let workspace = ctxt.workspace in
+  let file = ctxt.file in
+  Source_file.create ~workspace ~file contents
+
+let create_merlin_file ~ctxt source_file =
+  let workspace = ctxt.workspace in
+  let args = ctxt.args in
+  Editor_support.create_merlin_file ~workspace ~args source_file;
+  source_file
+
+let create_build_file ~ctxt source_file =
+  let workspace = ctxt.workspace in
+  let loaded_units = ctxt.loaded_units in
+  Build_file.copy_source ~workspace ~loaded_units source_file
+
+(** "Ghost" files are build files that do not have a corresponding
+    source file. *)
+let create_ghost_file ~ctxt ~dir contents =
+  let workspace = ctxt.workspace in
+  let name = ctxt.file in
+  Build_file.generate ~workspace ~dir ~name contents
+
+let compile ~ctxt ?(report_warnings = true) ~source mode build_file =
+  let args = ctxt.args in
+  let result, diagnostics = Compiler.compile ~args mode build_file in
+  if report_warnings then Error_reporter.report_all ~source diagnostics;
+  match result with
+  | Ok artifact -> artifact
+  | Error code  ->
+     Error_reporter.report_all ~source diagnostics;
+     (* Fallback to a generic message if [report_all] doesn't already raise. *)
+     CErrors.user_err ~loc:(Snippet.loc source)
+       Pp.(str "Compilation failed with exit code " ++ int code)
+
+(** {1 Plugins} *)
+
+let plugin ?directives ?(report_warnings = true) kind snippet =
+  let ctxt = current_context ?directives snippet in
+  scaffold ~ctxt kind snippet
+  |> create_source_file ~ctxt
+  |> create_merlin_file ~ctxt
+  |> create_build_file ~ctxt
+  |> compile ~report_warnings ~ctxt (Compiler.Shared_library { linkall = true }) ~source:snippet
+
+(** {1 Type inference} *)
+
+let parse_interface artifact =
+  Compiler.Artifact.file artifact
+  |> Build_file.resolve
+  |> Filesystem.read
+  |> String.trim
+  |> Interface.parse
+
+let infer_type snippet =
+  let ctxt = current_context snippet in
+  scaffold ~ctxt Scaffold.Expression snippet
+  |> create_source_file ~ctxt
+  |> create_merlin_file ~ctxt
+  |> create_build_file ~ctxt
+  |> compile ~ctxt ~source:snippet Compiler.Infer_interface
+  |> parse_interface
+
+let infer_interface snippet =
+  let ctxt = current_context snippet in
+  scaffold ~ctxt (Scaffold.Module { name = None }) snippet
+  |> create_ghost_file ~ctxt ~dir:".check"
+  |> compile ~ctxt ~source:snippet Compiler.Infer_interface
+  |> parse_interface

@@ -50,10 +50,3 @@ val make : kind -> aliases:(string * string) list -> Snippet.t -> string
 
     [aliases] is a list of module aliases to prepend to the scaffold's
     header. *)
-
-(**/**)
-
-val single_value_name : string
-(** The name of the variable used to scaffold {!Expression}.
-    It is used to retrieve the type of an expression from a generated
-    OCaml interface (see {!Interface.parse}). *)
