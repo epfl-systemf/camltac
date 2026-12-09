@@ -21,19 +21,16 @@ let run_ocamlfind ?stdout ?stderr args =
 (** {2 Building the argument list} *)
 
 type mode =
-  | Shared_library of { linkall: bool }
+  | Plugin of { linkall: bool }
   | Executable of { linkall: bool; linkpkg: bool }
-  | Compile_only
   | Infer_interface
 
-let output_extension mode ~native =
-  match mode, native with
-  | Shared_library _, true  -> ".cmxs"
-  | Shared_library _, false -> ".cma"
-  | Executable _    , _     -> ".exe"
-  | Compile_only    , true  -> ".cmx"
-  | Compile_only    , false -> ".cmo"
-  | Infer_interface , _     -> ".check.mli"
+let output_extension mode ~backend =
+  match mode, backend with
+  | Plugin _, `Native   -> ".cmxs"
+  | Plugin _, `Bytecode -> ".cma"
+  | Executable _    , _ -> ".exe"
+  | Infer_interface , _ -> ".check.mli"
 
 let arguments name list =
   let[@tail_mod_cons] rec loop = function
@@ -43,7 +40,7 @@ let arguments name list =
   loop list
 
 let compilation_args
-      ~native
+      ~backend
       ~packages
       ~include_dirs ~open_modules
       ?optimize
@@ -51,21 +48,20 @@ let compilation_args
       ~extra_args
       mode
       impl =
-  let out = Filename.remove_extension impl ^ output_extension mode ~native in
+  let out = Filename.remove_extension impl ^ output_extension mode ~backend in
   let out = if Filename.is_relative out then Filename.concat (Sys.getcwd ()) out else out in
   let args =
-     (match mode, native with
-      | Shared_library _, true  -> ["-shared"]
-      | Shared_library _, false -> ["-a"]
-      | Executable _    , _     -> []
-      | Compile_only    , _     -> ["-c"]
-      | Infer_interface , _     -> ["-i"])
+     (match mode, backend with
+      | Plugin _, `Native   -> ["-shared"]
+      | Plugin _, `Bytecode -> ["-a"]
+      | Executable _    , _ -> []
+      | Infer_interface , _ -> ["-i"])
     @ ["-impl"; impl]
     @ (if mode <> Infer_interface then ["-o"; out] else [])
-    @ (match optimize, native with
-      | Some `O2, true -> ["-O2"]
-      | Some `O3, true -> ["-O3"]
-      | _       , _    -> [])
+    @ (match optimize, backend with
+      | Some `O2, `Native -> ["-O2"]
+      | Some `O3, `Native -> ["-O3"]
+      | _       , _       -> [])
     @ arguments "-package" packages
     @ arguments "-I" include_dirs
     @ arguments "-open" open_modules
@@ -73,7 +69,7 @@ let compilation_args
       | Some pp -> ["-pp"; pp]
       | None    -> [])
     @ (match mode with
-      | Shared_library { linkall = true }
+      | Plugin { linkall = true }
       | Executable { linkall = true; _ } -> ["-linkall"]
       | _                                -> [])
     @ (match mode with
@@ -88,7 +84,7 @@ let compilation_args
 (** {2 Calling the compiler} *)
 
 let ocamlc
-      ?(native = (Sys.backend_type = Sys.Native))
+      ?(backend = (if Sys.backend_type = Sys.Native then `Native else `Bytecode))
       ?(packages = [])
       ?(include_dirs = [])
       ?(open_modules = [])
@@ -96,10 +92,14 @@ let ocamlc
       ?pp
       ?(extra_args = [])
       mode impl =
-  let compiler = if native then "ocamlopt" else "ocamlc" in
+  let compiler =
+    match backend with
+    | `Native   -> "ocamlopt"
+    | `Bytecode -> "ocamlc"
+  in
   let args, out =
     compilation_args
-      ~native
+      ~backend
       ~packages
       ~include_dirs
       ~open_modules

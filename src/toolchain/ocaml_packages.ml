@@ -1,9 +1,10 @@
-(** OCaml package management. *)
+(** Querying installed OCaml packages. *)
 
 let () = Findlib.init ()
 
 (** {1 Package management} *)
 
+(* Computing this list is costly, so we do it only once. *)
 let packages = lazy (Findlib.list_packages' ())
 
 let package_exists name =

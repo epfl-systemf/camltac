@@ -103,7 +103,7 @@ let plugin ?directives ?(report_warnings = true) kind snippet =
   |> create_source_file ~ctxt
   |> create_merlin_file ~ctxt
   |> create_build_file ~ctxt
-  |> compile ~report_warnings ~ctxt (Compiler.Shared_library { linkall = true }) ~source:snippet
+  |> compile ~report_warnings ~ctxt (Compiler.Plugin { linkall = true }) ~source:snippet
 
 (** {1 Type inference} *)
 

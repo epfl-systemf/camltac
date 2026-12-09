@@ -42,15 +42,12 @@ end
 
 (** Type of compilation modes. *)
 type mode = Ocamlfind.mode =
-  | Shared_library of { linkall : bool }
+  | Plugin of { linkall : bool }
   (** Build a shared library that can be loaded by [Loader.load_file], i.e.,
       a [.cmxs] file ([-shared]) for native or [.cma] ([-a]) for bytecode. *)
 
   | Executable of { linkall : bool; linkpkg : bool }
   (** Build an executable [.exe]. *)
-
-  | Compile_only
-  (** Only compile, do not link. *)
 
   | Infer_interface
   (** Infer the interface ([-i]). *)
