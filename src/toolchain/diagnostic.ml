@@ -101,9 +101,8 @@ let rec parse_message ~severity = function
 let rec parse_lines = function
   | [] -> []
   | [header] ->
-     (* A single empty message. *)
-     let loc = parse_header header in
-     [{ loc; severity = Unknown; message = "" }]
+     (* A single-line message. *)
+     [{ loc = None; severity = Unknown; message = header }]
   | header :: severity_line :: rest ->
      match parse_header header with
      | Some loc ->
