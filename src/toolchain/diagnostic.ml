@@ -33,10 +33,9 @@ let (<+>) f g = fun line ->
 
 (** {2 Header}
 
-    The header of a diagnostic is a single line that shows the location of the error.
-    It usually takes the form of [File "file.ml", lines 1-2, characters 1-2:], with
-    slight variations possible.
- *)
+    The header of a diagnostic is a single line that shows the location
+    of the error. It usually takes the form of [File "file.ml", lines
+    a-b, characters n-m:], with slight variations possible. *)
 
 let parse_header =
   let range file line1 line2 char1 char2 =
@@ -53,7 +52,8 @@ let is_header line =
 
 (** {2 Severity}
 
-    Severity is included on the second line of the diagnostic. *)
+    The severity is at the start of the second line of the diagnostic,
+    e.g., [Error: …] or [Warning 8 [partial-match]: …]. *)
 
 let parse_severity =
   try_parse "Error" Error <+>
