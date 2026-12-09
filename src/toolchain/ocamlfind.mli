@@ -1,21 +1,41 @@
 (** Low-level interface to [ocamlfind]. *)
 
-(** {1 [ocamlfind ocamlc]} *)
+(** {1 [ocamlfind ocamlc]/[ocamlopt]} *)
 
-(** Compilation mode. *)
+(** What the compiler should produce:
+
+    {t
+    | mode             |  native     |  bytecode   |
+    |------------------|-------------|-------------|
+    | Shared_library   |  .cmxs      |  .cma       |
+    | Executable       |  .exe       |  .exe       |
+    | Compile_only     |  .cmx       |  .cmo       |
+    | Infer_interface  |  .check.mli |  .check.mli |
+    t}
+ *)
 type mode =
   | Shared_library of { linkall : bool }
-  (** Build a shared library that can be loaded by [Loader.load_file], i.e.,
-      a [.cmxs] file ([-shared]) for native or [.cma] ([-a]) for bytecode. *)
+  (** Build a shared library that can be loaded by {!Loader.load_file}, i.e.,
+      a [.cmxs] file ([-shared]) for native or a [.cma] file ([-a]) for
+      bytecode.
+
+      If [linkall] is [true], all the modules of the library are linked,
+      even those that are not referenced. *)
 
   | Executable of { linkall : bool; linkpkg : bool }
-  (** Build an executable [.exe]. *)
+  (** Build an executable [.exe].
+
+      If [linkall] is [true], all the modules are linked, even those that are
+      not referenced.
+
+      If [linkpkg] is [true], the libraries of the selected [packages]
+      are linked in. *)
 
   | Compile_only
-  (** Only compile, do not link. *)
+  (** Only compile, do not link ([-c]). *)
 
   | Infer_interface
-  (** Infer the interface ([-i]). *)
+  (** Infer the interface of the source file. *)
 
 val ocamlc :
   ?native:bool ->
@@ -28,30 +48,38 @@ val ocamlc :
   mode ->
   string ->
   (string, int) result * Diagnostic.t list
-(** [ocamlc mode impl] runs [ocamlfind ocamlc] on the [impl] file
-    according to [mode], returning either [Ok output] or [Error code]
-    along with a list of diagnostics.
+(** [ocamlc mode impl] runs [ocamlfind ocamlc] (or [ocamlopt] when compiling
+    natively) on the implementation file [impl] according to [mode].
 
-    [output] is always an absolute path.
+    Returns [Ok output, diagnostics] if the command succeeded, where
+    [output] is the produced file, or [Error exit_code, diagnostics] if
+    it failed. In both cases [diagnostics] contains the errors and
+    warnings reported by the compiler on stderr.
 
-    @param native (default = [Dynlink.is_native])
-      Whether to use the native compiler or not.
+    [output] is always an absolute path. Relative paths are resolved
+    against the current working directory.
+
+    @param native (default = [Sys.backend_type = Sys.Native])
+      Whether to use the native compiler ([ocamlopt]) or the bytecode
+      compiler ([ocamlc]).
 
     @param packages (default = [[]])
-      Packages used for compilation.
+      [findlib] packages to use for compilation ([-package]).
 
     @param include_dirs (default = [[]])
-      Directories to add to the compilation's search path.
+      Directories to add to the compilation's search path ([-I]).
 
     @param open_modules (default = [[]])
-      List of modules automatically [open] while compiling.
+      Modules automatically opened before compiling ([-open]), in the
+      given order.
 
-    @param optimize (default = [None])
-      Sets the optimization level. Only relevant in native mode.
+    @param optimize (default = no optimization flag)
+      Sets the Flambda optimization level ([-O2] or [-O3]). Ignored in
+      bytecode mode.
 
-    @param pp (default = [None])
-      Command to run as a source-to-source preprocessor.
+    @param pp (default = no preprocessing)
+      Command to run as a source-to-source preprocessor ([-pp]).
 
     @param extra_args (default = [[]])
-      Extra set of arguments to pass to the compiler.
- *)
+      Extra arguments appended at the end of the command.
+*)
