@@ -9,7 +9,6 @@
     |------------------|-------------|-------------|
     | Shared_library   |  .cmxs      |  .cma       |
     | Executable       |  .exe       |  .exe       |
-    | Compile_only     |  .cmx       |  .cmo       |
     | Infer_interface  |  .check.mli |  .check.mli |
     t}
  *)
@@ -30,9 +29,6 @@ type mode =
 
       If [linkpkg] is [true], the libraries of the selected [packages]
       are linked in. *)
-
-  | Compile_only
-  (** Only compile, do not link ([-c]). *)
 
   | Infer_interface
   (** Infer the interface of the source file. *)

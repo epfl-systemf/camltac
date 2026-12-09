@@ -23,7 +23,6 @@ let run_ocamlfind ?stdout ?stderr args =
 type mode =
   | Shared_library of { linkall: bool }
   | Executable of { linkall: bool; linkpkg: bool }
-  | Compile_only
   | Infer_interface
 
 let output_extension mode ~native =
@@ -31,8 +30,6 @@ let output_extension mode ~native =
   | Shared_library _, true  -> ".cmxs"
   | Shared_library _, false -> ".cma"
   | Executable _    , _     -> ".exe"
-  | Compile_only    , true  -> ".cmx"
-  | Compile_only    , false -> ".cmo"
   | Infer_interface , _     -> ".check.mli"
 
 let arguments name list =
@@ -58,7 +55,6 @@ let compilation_args
       | Shared_library _, true  -> ["-shared"]
       | Shared_library _, false -> ["-a"]
       | Executable _    , _     -> []
-      | Compile_only    , _     -> ["-c"]
       | Infer_interface , _     -> ["-i"])
     @ ["-impl"; impl]
     @ (if mode <> Infer_interface then ["-o"; out] else [])

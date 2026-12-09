@@ -24,7 +24,6 @@ end
 type mode = Ocamlfind.mode =
   | Shared_library of { linkall : bool }
   | Executable of { linkall : bool; linkpkg : bool }
-  | Compile_only
   | Infer_interface
 
 let compile ~(args: Compilation_args.t) mode (impl: Build_file.t) =

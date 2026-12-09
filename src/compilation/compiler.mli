@@ -49,9 +49,6 @@ type mode = Ocamlfind.mode =
   | Executable of { linkall : bool; linkpkg : bool }
   (** Build an executable [.exe]. *)
 
-  | Compile_only
-  (** Only compile, do not link. *)
-
   | Infer_interface
   (** Infer the interface ([-i]). *)
 
