@@ -34,7 +34,7 @@ type mode =
   (** Infer the interface of the source file. *)
 
 val ocamlc :
-  ?native:bool ->
+  ?backend:[`Bytecode | `Native] ->
   ?packages:string list ->
   ?include_dirs:string list ->
   ?open_modules:string list ->
@@ -55,7 +55,7 @@ val ocamlc :
     [output] is always an absolute path. Relative paths are resolved
     against the current working directory.
 
-    @param native (default = [Sys.backend_type = Sys.Native])
+    @param backend (default = [`Native] if [Sys.backend_type = Sys.Native])
       Whether to use the native compiler ([ocamlopt]) or the bytecode
       compiler ([ocamlc]).
 

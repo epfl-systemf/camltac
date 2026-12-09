@@ -25,10 +25,10 @@ type mode =
   | Executable of { linkall: bool; linkpkg: bool }
   | Infer_interface
 
-let output_extension mode ~native =
-  match mode, native with
-  | Plugin _, true      -> ".cmxs"
-  | Plugin _, false     -> ".cma"
+let output_extension mode ~backend =
+  match mode, backend with
+  | Plugin _, `Native   -> ".cmxs"
+  | Plugin _, `Bytecode -> ".cma"
   | Executable _    , _ -> ".exe"
   | Infer_interface , _ -> ".check.mli"
 
@@ -40,7 +40,7 @@ let arguments name list =
   loop list
 
 let compilation_args
-      ~native
+      ~backend
       ~packages
       ~include_dirs ~open_modules
       ?optimize
@@ -48,20 +48,20 @@ let compilation_args
       ~extra_args
       mode
       impl =
-  let out = Filename.remove_extension impl ^ output_extension mode ~native in
+  let out = Filename.remove_extension impl ^ output_extension mode ~backend in
   let out = if Filename.is_relative out then Filename.concat (Sys.getcwd ()) out else out in
   let args =
-     (match mode, native with
-      | Plugin _, true      -> ["-shared"]
-      | Plugin _, false     -> ["-a"]
+     (match mode, backend with
+      | Plugin _, `Native   -> ["-shared"]
+      | Plugin _, `Bytecode -> ["-a"]
       | Executable _    , _ -> []
       | Infer_interface , _ -> ["-i"])
     @ ["-impl"; impl]
     @ (if mode <> Infer_interface then ["-o"; out] else [])
-    @ (match optimize, native with
-      | Some `O2, true -> ["-O2"]
-      | Some `O3, true -> ["-O3"]
-      | _       , _    -> [])
+    @ (match optimize, backend with
+      | Some `O2, `Native -> ["-O2"]
+      | Some `O3, `Native -> ["-O3"]
+      | _       , _       -> [])
     @ arguments "-package" packages
     @ arguments "-I" include_dirs
     @ arguments "-open" open_modules
@@ -84,7 +84,7 @@ let compilation_args
 (** {2 Calling the compiler} *)
 
 let ocamlc
-      ?(native = (Sys.backend_type = Sys.Native))
+      ?(backend = (if Sys.backend_type = Sys.Native then `Native else `Bytecode))
       ?(packages = [])
       ?(include_dirs = [])
       ?(open_modules = [])
@@ -92,10 +92,14 @@ let ocamlc
       ?pp
       ?(extra_args = [])
       mode impl =
-  let compiler = if native then "ocamlopt" else "ocamlc" in
+  let compiler =
+    match backend with
+    | `Native   -> "ocamlopt"
+    | `Bytecode -> "ocamlc"
+  in
   let args, out =
     compilation_args
-      ~native
+      ~backend
       ~packages
       ~include_dirs
       ~open_modules

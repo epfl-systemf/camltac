@@ -37,7 +37,7 @@ module Custom_driver = struct
     let driver = Build_file.generate ~workspace ~dir:(".ppx" / file / hash) ~name:"ppx.ml" contents in
     (* We compile in bytecode mode since it links much faster than native. *)
     let result, diagnostics = Ocamlfind.ocamlc
-      ~native:false
+      ~backend:`Bytecode
       ~packages:(["ppxlib"; "ppx_rocq"] @ ppxs)
       ~extra_args:["-predicates"; "ppx_driver"]
       Ocamlfind.(Executable { linkpkg = true; linkall = true })
