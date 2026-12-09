@@ -1,4 +1,4 @@
-(** OCaml package management. *)
+(** Querying installed OCaml packages. *)
 
 let () = Findlib.init ()
 
