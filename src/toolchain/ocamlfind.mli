@@ -13,9 +13,9 @@
     t}
  *)
 type mode =
-  | Shared_library of { linkall : bool }
-  (** Build a shared library that can be loaded by {!Loader.load_file}, i.e.,
-      a [.cmxs] file ([-shared]) for native or a [.cma] file ([-a]) for
+  | Plugin of { linkall : bool }
+  (** Build a plugin that can be loaded by {!Loader.load_file}, i.e., a
+      [.cmxs] file ([-shared]) for native or a [.cma] file ([-a]) for
       bytecode.
 
       If [linkall] is [true], all the modules of the library are linked,

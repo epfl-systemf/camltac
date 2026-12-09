@@ -21,16 +21,16 @@ let run_ocamlfind ?stdout ?stderr args =
 (** {2 Building the argument list} *)
 
 type mode =
-  | Shared_library of { linkall: bool }
+  | Plugin of { linkall: bool }
   | Executable of { linkall: bool; linkpkg: bool }
   | Infer_interface
 
 let output_extension mode ~native =
   match mode, native with
-  | Shared_library _, true  -> ".cmxs"
-  | Shared_library _, false -> ".cma"
-  | Executable _    , _     -> ".exe"
-  | Infer_interface , _     -> ".check.mli"
+  | Plugin _, true      -> ".cmxs"
+  | Plugin _, false     -> ".cma"
+  | Executable _    , _ -> ".exe"
+  | Infer_interface , _ -> ".check.mli"
 
 let arguments name list =
   let[@tail_mod_cons] rec loop = function
@@ -52,10 +52,10 @@ let compilation_args
   let out = if Filename.is_relative out then Filename.concat (Sys.getcwd ()) out else out in
   let args =
      (match mode, native with
-      | Shared_library _, true  -> ["-shared"]
-      | Shared_library _, false -> ["-a"]
-      | Executable _    , _     -> []
-      | Infer_interface , _     -> ["-i"])
+      | Plugin _, true      -> ["-shared"]
+      | Plugin _, false     -> ["-a"]
+      | Executable _    , _ -> []
+      | Infer_interface , _ -> ["-i"])
     @ ["-impl"; impl]
     @ (if mode <> Infer_interface then ["-o"; out] else [])
     @ (match optimize, native with
@@ -69,7 +69,7 @@ let compilation_args
       | Some pp -> ["-pp"; pp]
       | None    -> [])
     @ (match mode with
-      | Shared_library { linkall = true }
+      | Plugin { linkall = true }
       | Executable { linkall = true; _ } -> ["-linkall"]
       | _                                -> [])
     @ (match mode with

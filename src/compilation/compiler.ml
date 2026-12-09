@@ -22,7 +22,7 @@ end
 (** {1 Compilation} *)
 
 type mode = Ocamlfind.mode =
-  | Shared_library of { linkall : bool }
+  | Plugin of { linkall : bool }
   | Executable of { linkall : bool; linkpkg : bool }
   | Infer_interface
 
