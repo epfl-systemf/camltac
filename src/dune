@@ -5,7 +5,7 @@
  (libraries
    rocq-camltac.plugin.runtime
    rocq-camltac.plugin.api
-   rocq-camltac.plugin.state
+   rocq-camltac.plugin.session
    rocq-camltac.plugin.commands
    rocq-camltac.plugin.tactic_in))
 

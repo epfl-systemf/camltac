@@ -3,6 +3,7 @@
 open Camltac_build
 open Camltac_compilation
 open Camltac_loader
+open Camltac_persistence
 
 type raw =
   { source: Snippet.t;
@@ -12,7 +13,7 @@ type raw =
 type glob =
   { source: Snippet.t;
     env: Runtime.Environment.t;
-    artifact: State.Logical_artifact.t
+    artifact: Logical_artifact.t
   }
 
 (** {2 Embedding} *)
@@ -25,14 +26,13 @@ let embed (source: Snippet.t) =
 
 let globalize glob_sign ({ source; artifact }: raw) =
   let env = Runtime.Environment.capture glob_sign in
-  let artifact = State.Logical_artifact.of_physical artifact in
+  let artifact = Logical_artifact.of_physical artifact in
   { source; env; artifact }
 
 (** {2 Module substitution} *)
 
 let mod_subst s glob =
-  let f = Detyping.subst_glob_constr (Global.env ()) s in
-  let env = Runtime.Environment.map f glob.env in
+  let env = Runtime.Environment.apply_subst s glob.env in
   { glob with env }
 
 let subst_notation_vars f glob =
@@ -43,13 +43,11 @@ let subst_notation_vars f glob =
 
 let load_tactic artifact =
   (* TODO: Deduplicate with Eval? *)
-  let dependencies = Compiler.Artifact.dependencies artifact in
-  let file         = Compiler.Artifact.file artifact in
-  Loader.load_file ~dependencies `Private file;
+  Loader.load_file `Private artifact;
   Runtime.Output.get_tactic ()
 
 let interp { source; env; artifact } =
-  let artifact = State.Logical_artifact.to_physical artifact in
+  let artifact = Logical_artifact.to_physical artifact in
   let tactic, _ = Runtime.Environment.with_env ~env (fun () -> load_tactic artifact) in
   tactic
 

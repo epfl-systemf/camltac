@@ -4,6 +4,7 @@
  (synopsis "Support for Camltac tactics in terms, Ltac, and Ltac2")
  (libraries
    rocq-camltac.plugin.build
+   rocq-camltac.plugin.persistence
    rocq-camltac.plugin.runtime
    rocq-runtime.plugins.ltac
    rocq-runtime.plugins.ltac2)

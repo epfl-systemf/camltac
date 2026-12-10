@@ -1,0 +1,8 @@
+(library
+ (name camltac_persistence)
+ (synopsis "Record of Camltac modules in .vo files")
+ (public_name rocq-camltac.plugin.persistence)
+ (libraries
+   rocq-camltac.plugin.compilation
+   rocq-runtime.library
+   rocq-runtime.vernac))

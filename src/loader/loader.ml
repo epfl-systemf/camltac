@@ -1,5 +1,6 @@
 (** Dynamic loading of shared libraries using {!Dynlink}. *)
 
+open Camltac_compilation
 open Camltac_workspace
 
 (** {1 Loaded units}
@@ -10,19 +11,21 @@ open Camltac_workspace
 
 let loaded_units = ref CString.Set.empty
 
-let unit_name file =
-  Filesystem.Path.module_name (Build_file.resolve file)
+let unit_name artifact =
+  let path = Compiler.Artifact.file artifact |> Build_file.resolve in
+  Filesystem.Path.module_name path
 
-let is_loaded file =
-  CString.Set.mem (unit_name file) !loaded_units
+let is_loaded artifact =
+  CString.Set.mem (unit_name artifact) !loaded_units
 
 (** {1 Loading shared libraries} *)
 
 let load_packages packages =
   Fl_dynload.load_packages packages
 
-let load_file ?(dependencies = []) public unit =
-  let file = Build_file.resolve unit in
+let load_file public unit =
+  let file = Compiler.Artifact.file unit |> Build_file.resolve in
+  let dependencies = Compiler.Artifact.dependencies unit in
   assert (String.equal (Filename.extension file) (if Dynlink.is_native then ".cmxs" else ".cma"));
   let load =
     match public with

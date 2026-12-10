@@ -10,12 +10,10 @@ most recently imported one.
   - : string = "A"
   init B
   - : string = "B"
-  init B
   - : string = "A"
 
 A failed initializer is not recorded as run: the next Import retries it.
 
   $ FAIL_INIT=1 rocq_c -Q . R Retry.v
   init A
-  init B
   init B

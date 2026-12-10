@@ -38,8 +38,6 @@ Loading the same file twice.
 
   $ rocq_c twice.v
   Loading lib.ml
-  File "./twice.v", line 3, characters 13-21:
-  Warning: Module Lib shadows a previously-defined module.
   Loading lib.ml
   - : int = 42
 

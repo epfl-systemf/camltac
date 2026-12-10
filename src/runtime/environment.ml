@@ -42,6 +42,10 @@ let with_env ~env:temp_env f =
     (fun () -> let y = f () in y, get_env ())
     ~finally:(fun () -> env := old_env)
 
+let apply_subst subst env =
+  let f t = Detyping.subst_glob_constr (Global.env ()) subst t in
+  map f env
+
 let lookup var =
   let env = get_env () in
   match Id.Map.find var env with
