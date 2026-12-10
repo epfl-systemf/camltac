@@ -1,18 +1,23 @@
-(** Currently-compiling library. *)
+(** Session information. *)
 
 open Names
 
-(** {1 Compilation information} *)
+(** {1 Current library} *)
 
-let top_module_name () =
-  let _, name = Libnames.split_dirpath (Lib.library_dp ()) in
+let current_library_path () =
+  Lib.library_dp ()
+
+let current_library () =
+  let _, name = Libnames.split_dirpath (current_library_path ()) in
   Id.to_string name
 
 let parent () =
-  Libnames.pop_dirpath (Lib.library_dp ())
+  Libnames.pop_dirpath (current_library_path ())
+
+(** {1 Environment information} *)
 
 let cwd () =
-  (* Try to locate the parent directory through the loadpath. This gives
+  (* Try to locate the current directory through the loadpath. This gives
      better results that {!Sys.getcwd ()}, which may be set to
      anything. *)
   let parent_path = parent () in

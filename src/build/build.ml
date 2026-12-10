@@ -47,8 +47,8 @@ let compilation_args ~workspace ~file ~directives snippet =
   |> Compilation_args.add_pp (pp_flag ~workspace ~file ~ppxs:directives.Build_directives.ppx snippet)
 
 let current_context ?(directives = Build_directives.empty) snippet =
-  let workspace    = Workspace.at (Current_library.cwd ()) in
-  let file         = Current_library.top_module_name () in
+  let workspace    = Workspace.at (Session_info.cwd ()) in
+  let file         = Session_info.current_library () in
   let aliases      = CString.Map.bindings (State.Synterp.module_name_map ()) in
   let args         = compilation_args ~workspace ~file ~directives snippet in
   let loaded_units = Loader.loaded_units () in
