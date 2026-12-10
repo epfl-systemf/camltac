@@ -4,5 +4,7 @@
  (public_name rocq-camltac.plugin.commands)
  (libraries
    rocq-camltac.plugin.build
+   rocq-camltac.plugin.persistence
+   rocq-camltac.plugin.runtime
    rocq-runtime.vernac)
  (preprocess (pps ppx_optcomp -- -cookie "ppx_optcomp.env=env ~rocq:(Defined (%{rocq:version.major}, %{rocq:version.minor}))")))

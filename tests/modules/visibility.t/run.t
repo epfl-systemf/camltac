@@ -5,7 +5,7 @@ Modules that must not be visible.
 A local module from another file.
 
   $ rocq_c -Q . R Local.v
-  File "./Local.v", line 3, characters 27-39:
+  File "./Local.v", line 3, characters 27-41:
   Error: Unbound module Local_module
   
   [1]

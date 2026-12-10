@@ -6,6 +6,7 @@
 open Camltac_workspace
 open Camltac_compilation
 open Camltac_loader
+open Camltac_session
 
 (** {1 Context} *)
 
@@ -26,8 +27,8 @@ let default_args =
   |> add_packages ["rocq-camltac.plugin.runtime"; "rocq-camltac.plugin.api"; "ppx_rocq.runtime"]
   |> add_open_modules ["Api"; "Prelude"]
 
-let current_args ~state =
-  let modules = State.Synterp.artifacts state in
+let current_args () =
+  let modules = State.Synterp.artifacts () in
   let open Compilation_args in
   default_args
   |> add_packages (List.concat_map Compiler.Artifact.dependencies modules)
@@ -40,17 +41,16 @@ let pp_flag ~workspace ~file ~ppxs snippet =
      CErrors.user_err ~loc:(Snippet.loc snippet)
        Pp.(str "Compilation of PPX driver failed with exit code " ++ int err)
 
-let compilation_args ~workspace ~file ~directives ~state snippet =
-  current_args ~state
+let compilation_args ~workspace ~file ~directives snippet =
+  current_args ()
   |> Build_directives.extend_args directives
   |> Compilation_args.add_pp (pp_flag ~workspace ~file ~ppxs:directives.Build_directives.ppx snippet)
 
 let current_context ?(directives = Build_directives.empty) snippet =
-  let state        = State.Synterp.current () in
-  let workspace    = Workspace.at (State.Current_library.cwd ()) in
-  let file         = State.Current_library.top_module_name () in
-  let aliases      = CString.Map.bindings (State.Synterp.module_name_map state) in
-  let args         = compilation_args ~workspace ~file ~directives ~state snippet in
+  let workspace    = Workspace.at (Current_library.cwd ()) in
+  let file         = Current_library.top_module_name () in
+  let aliases      = CString.Map.bindings (State.Synterp.module_name_map ()) in
+  let args         = compilation_args ~workspace ~file ~directives snippet in
   let loaded_units = Loader.loaded_units () in
   { workspace; file; args; aliases; loaded_units }
 
