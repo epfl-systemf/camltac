@@ -19,13 +19,6 @@ let synterp ({ name; locality; directives } as info) snippet =
   State.Synterp.declare ~locality ~name artifact;
   (info, artifact)
 
-let check_module_shadowing state = function
-| Some (name, loc) ->
-   if State.Interp.is_loaded name state then
-     Feedback.msg_warning ~loc (Pp.(str "Module " ++ str name ++ str " shadows a previously-defined module."));
-| None -> ()
-
 let interp ({ name; locality; _ }, artifact) =
-  check_module_shadowing (State.Interp.current ()) name;
   let name = Option.map fst name in
   State.Interp.load_module ~locality ~name artifact
