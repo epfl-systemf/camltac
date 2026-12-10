@@ -3,7 +3,7 @@
 (** {1 Paths} *)
 
 module Path = struct
-  type t = CUnix.physical_path
+  type t = string
 
   let (/) = Filename.concat
 
@@ -33,11 +33,6 @@ let read filename =
   try In_channel.with_open_text filename In_channel.input_all
   with Sys_error _ when not (Sys.file_exists filename) ->
     raise Not_found
-
-let read_or_error ~loc filename =
-  try read filename
-  with Not_found ->
-    CErrors.user_err ~loc (Pp.(str "File " ++ str filename ++ str " does not exist."))
 
 let write ~file contents =
   Out_channel.with_open_text file (fun oc -> output_string oc contents)

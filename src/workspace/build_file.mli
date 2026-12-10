@@ -20,27 +20,25 @@ val path : t -> Path.t
 
 (** {2 Creating build files} *)
 
-val copy_source : workspace:Workspace.t -> loaded_units:CString.Set.t -> Source_file.t -> t
-(** [copy_source ~workspace ~loaded_units source] copies the [source]
+val copy_source : workspace:Workspace.t -> fresh:(string -> string) -> Source_file.t -> t
+(** [copy_source ~workspace ~fresh source] copies the [source]
     file to the build directory in [workspace] to prepare it for
     compilation.
 
     The contents of the source file are written to a fresh file in a
     subdirectory of [.camltac/build] that mirrors the directory structure
-    of the source file. For example, [.camltac/sources/A/0/A0.ml] is
+    of the source file. For example, [.camltac/sources/A/0/A_0.ml] is
     copied to [.camltac/build/A/0].
 
     Since {!Loader.load_file} cannot load units with the same name
     twice, the build file name includes a random part that guarantee it
-    is distinct from any of the [loaded_units].
+    is distinct from any of the linked units by using the function
+    [fresh]. *)
 
-    Earlier copies of the same source, along with their compilation
-    products, are deleted. *)
-
-val generate : workspace:Workspace.t -> dir:string -> name:string -> string -> t
-(** [generate ~workspace ~dir ~name contents] creates a build file in
-    the [dir] subdirectory of [.camltac/build], with the given [name]
-    and [contents].
+val generate : workspace:Workspace.t -> file:Path.t -> string -> t
+(** [generate ~workspace ~file contents] creates a build file in a
+    subdirectory of [.camltac/build], with the given path and
+    [contents].
 
     A typical use-case of this method is for generated files that do not
     have a source file, e.g., PPX drivers. *)

@@ -18,13 +18,18 @@ open Ltac2_plugin.G_ltac2
 
 let ocaml_code = Procq.Entry.make "ocaml_code"
 
+let read_or_error ~loc filename =
+  try Filesystem.read filename
+  with Not_found ->
+    CErrors.user_err ~loc (Pp.(str "File " ++ str filename ++ str " does not exist."))
+
 let file_of_loc (loc: Loc.t) =
   match loc.fname with
   | InFile { file; _ } -> file
   | ToplevelInput ->
      (* VSRocq and ProofGeneral use a toplevel, so we rely on the top
         module name if there is one. *)
-     match Current_library.top_module_name () with
+     match Session_info.current_library () with
      | "Top" (* default *) -> "_toplevel_"
      | name -> name ^ ".v"
 
@@ -103,7 +108,7 @@ VERNAC ARGUMENT EXTEND ocaml_file
 | [ string(file) ] ->
    { let open Filesystem.Path in
      let file =
-       if Filename.is_relative file then Current_library.cwd () / file
+       if Filename.is_relative file then Session_info.cwd () / file
        else file
      in file, loc }
 END
@@ -136,7 +141,7 @@ VERNAC COMMAND EXTEND CamltacModule CLASSIFIED AS SIDEFF
   SYNTERP AS synterp_result
      { let file, loc = file in
        (* [Camltac Load "M.ml"] ≅ [Camltac Module M := ocaml:(<contents of M.ml>)] *)
-       let contents = Filesystem.read_or_error ~loc file in
+       let contents = read_or_error ~loc file in
        let snippet = Snippet.of_file ~file contents in
        let name = Filesystem.Path.module_name file in
        check_module_name ~loc name;
@@ -162,7 +167,7 @@ VERNAC COMMAND EXTEND CamltacCheck CLASSIFIED AS QUERY
 | [ "Camltac" "Check" ocaml_file(file) ]
   SYNTERP AS synterp_result
      { let file, loc = file in
-       let contents = Filesystem.read_or_error ~loc file in
+       let contents = read_or_error ~loc file in
        let snippet = Snippet.of_file ~file contents in
        Check.Module.synterp snippet }
   -> { Check.Module.interp synterp_result }

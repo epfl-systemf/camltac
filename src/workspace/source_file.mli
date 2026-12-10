@@ -14,13 +14,13 @@ open Filesystem
 type t
 (** A source file in the current workspace. *)
 
-val create : workspace:Workspace.t -> file:string -> string -> t
-(** [create ~workspace ~file contents] writes [contents] to a fresh
+val create : workspace:Workspace.t -> file:Path.t -> n:int -> string -> t
+(** [create ~workspace ~file ~n contents] writes [contents] to a fresh
     source file in [workspace].
 
     Source files are organized in a predictable scheme, where the [n]-th
-    snippet in the file is written to
-    [.camltac/sources/<file.v>/<n>/<file>_<n>.ml].
+    snippet in the file [A/B] is written to
+    [.camltac/sources/A/B/n/A__B_n.ml].
 
     In interactive sessions, [create] may overwrite a previous source
     file after a backtrack, so that the above naming scheme is always
@@ -32,10 +32,7 @@ val create_companion : workspace:Workspace.t -> name:string -> t -> string -> t
 (** [create_companion ~workspace ~name source contents] writes
     [contents] to a companion file of [source]. The companion file has
     the given [name] and is placed in the same directory as [source] in
-    [workspace].
-
-    Unlike [create], this does not increase the internal snippet
-    counter. *)
+    [workspace]. *)
 
 (** {2 Path resolution} *)
 

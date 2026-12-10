@@ -3,7 +3,7 @@
 (** {1 Paths} *)
 
 module Path : sig
-  type t = CUnix.physical_path
+  type t = string
   (** A path on the filesystem. *)
 
   val (/) : t -> t -> t
@@ -26,10 +26,6 @@ val read : Path.t -> string
 (** [read filename] returns the contents of the given file.
 
     @raise Not_found if [filename] does not correspond to a file. *)
-
-val read_or_error : loc:Loc.t -> Path.t -> string
-(** [read_or_error ~loc filename] reads the contents of [filename], or
-    raises using [CErrors.user_error ~loc]. *)
 
 val write : file:Path.t -> string -> unit
 (** [write ~file contents] writes the given [contents] to [file],

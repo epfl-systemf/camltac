@@ -34,7 +34,7 @@ module Custom_driver = struct
   let build ~workspace ~file ~ppxs =
     (* TODO: Build drivers per project instead of per file. *)
     let hash = Digest.to_hex (Digest.string (String.concat "," ppxs)) in
-    let driver = Build_file.generate ~workspace ~dir:(".ppx" / file / hash) ~name:"ppx.ml" contents in
+    let driver = Build_file.generate ~workspace ~file:(".ppx" / file / "ppx__" ^ hash ^ ".ml") contents in
     (* We compile in bytecode mode since it links much faster than native. *)
     let result, diagnostics = Ocamlfind.ocamlc
       ~backend:`Bytecode
