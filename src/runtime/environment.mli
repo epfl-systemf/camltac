@@ -49,6 +49,9 @@ val with_env : env:t -> (unit -> 'a) -> 'a * t
     obtained value and the output environment. The environment is
     restored to its previous value after [f] finishes. *)
 
+val apply_subst : Mod_subst.substitution -> t -> t
+(** [apply_subst subst env] applies substitution [subst] to [env]. *)
+
 (** Find the value associated to the given variable in the current implicit
     environment.
 

@@ -31,8 +31,7 @@ let globalize glob_sign ({ source; artifact }: raw) =
 (** {2 Module substitution} *)
 
 let mod_subst s glob =
-  let f = Detyping.subst_glob_constr (Global.env ()) s in
-  let env = Runtime.Environment.map f glob.env in
+  let env = Runtime.Environment.apply_subst s glob.env in
   { glob with env }
 
 let subst_notation_vars f glob =
