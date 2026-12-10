@@ -1,5 +1,4 @@
 (library
  (name camltac_workspace)
  (synopsis "Camltac's workspace")
- (public_name rocq-camltac.plugin.workspace)
- (libraries rocq-runtime.library))
+ (public_name rocq-camltac.plugin.workspace))
