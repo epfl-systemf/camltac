@@ -24,9 +24,7 @@ let synterp snippet =
     (Scaffold.Value_tactic { typ }) snippet
 
 let load_tactic artifact =
-  let dependencies = Compiler.Artifact.dependencies artifact in
-  let file         = Compiler.Artifact.file artifact in
-  Loader.load_file ~dependencies `Private file;
+  Loader.load_file `Private artifact;
   Runtime.Output.get_tactic ()
 
 [%%if rocq >= (9, 2)]

@@ -3,7 +3,6 @@
  (public_name rocq-camltac.plugin.loader)
  (synopsis "Execution of Camltac snippets")
  (libraries
-   rocq-camltac.plugin.workspace
    rocq-camltac.plugin.compilation
    rocq-camltac.plugin.runtime
    findlib.dynload

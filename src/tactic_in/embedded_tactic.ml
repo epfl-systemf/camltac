@@ -43,9 +43,7 @@ let subst_notation_vars f glob =
 
 let load_tactic artifact =
   (* TODO: Deduplicate with Eval? *)
-  let dependencies = Compiler.Artifact.dependencies artifact in
-  let file         = Compiler.Artifact.file artifact in
-  Loader.load_file ~dependencies `Private file;
+  Loader.load_file `Private artifact;
   Runtime.Output.get_tactic ()
 
 let interp { source; env; artifact } =
