@@ -68,12 +68,12 @@ let copy_source ~workspace ~loaded_units (source: Source_file.t) =
   own_builds := CString.Set.add (Path.module_name filename) !own_builds;
   { workspace; path = dir / filename }
 
-let generate ~workspace ~dir ~name contents =
-  let dir = Workspace.build_dir_name / dir in
-  let absolute_dir = Workspace.resolve dir workspace in
-  Filesystem.mkdir ~p:true absolute_dir;
-  Filesystem.write ~file:(absolute_dir / name) contents;
-  { workspace; path = dir / name }
+let generate ~workspace ~file contents =
+  let file = Workspace.build_dir_name / file in
+  let absolute_file = Workspace.resolve file workspace in
+  Filesystem.mkdir ~p:true (Filename.dirname absolute_file);
+  Filesystem.write ~file:absolute_file contents;
+  { workspace; path = file }
 
 let with_extension ext file =
   { file with path = Filename.remove_extension file.path ^ ext }

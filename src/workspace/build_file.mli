@@ -37,10 +37,10 @@ val copy_source : workspace:Workspace.t -> loaded_units:CString.Set.t -> Source_
     Earlier copies of the same source, along with their compilation
     products, are deleted. *)
 
-val generate : workspace:Workspace.t -> dir:string -> name:string -> string -> t
-(** [generate ~workspace ~dir ~name contents] creates a build file in
-    the [dir] subdirectory of [.camltac/build], with the given [name]
-    and [contents].
+val generate : workspace:Workspace.t -> file:Path.t -> string -> t
+(** [generate ~workspace ~file contents] creates a build file in a
+    subdirectory of [.camltac/build], with the given path and
+    [contents].
 
     A typical use-case of this method is for generated files that do not
     have a source file, e.g., PPX drivers. *)

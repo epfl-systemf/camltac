@@ -10,6 +10,9 @@ open Camltac_compilation
  *)
 
 module Synterp : sig
+  val fresh_snippet_id : unit -> int
+  (** [fresh_snippet_id] returns a fresh snippet ID. *)
+
   val module_exists : string -> bool
   (** [module_exists m] returns [true] if there is a module named [m] in
       the current state. *)

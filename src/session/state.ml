@@ -10,7 +10,16 @@ open Summary.Ref
 (** {1 Synterp state} *)
 
 module Synterp = struct
-  type t = Compiler.Artifact.t CString.Map.t
+  let snippet_id =
+    Summary.ref
+      ~stage:Synterp
+      ~name:"Camltac:SNIPPET-ID"
+      0
+
+  let fresh_snippet_id () =
+    let id = !snippet_id in
+    snippet_id := id + 1;
+    id
 
   let declared_modules =
     Summary.ref
@@ -36,8 +45,6 @@ end
 (** {1 Interp state} *)
 
 module Interp = struct
-  type t = CString.Set.t
-
   let loaded_modules =
     Summary.ref
       ~stage:Interp

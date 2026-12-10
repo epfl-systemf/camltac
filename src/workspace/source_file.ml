@@ -1,48 +1,33 @@
 (** OCaml source files. *)
 
-open Filesystem.Path
-
-[%%if rocq >= (9, 4)]
-open Summary.Ref
-[%%endif]
+open Filesystem
+open Path
 
 (** {1 Source file} *)
 
-type t =
-  { rocq_file: string; (** Name of the Rocq file. *)
-    id: int;           (** Position of the snippet in the Rocq file. *)
-    name: string;      (** Name of the source file. *)
-  }
+type t = Path.t (** Path of the file in the workspace. *)
 
-let id_counter =
-  Summary.ref
-    ~stage:Synterp
-    ~name:"Camltac:SOURCE-FILE"
-    0
+let path_to_basename file =
+  String.split_on_char Filename.dir_sep.[0] file
+  |> String.concat "__"
 
-let fresh_id () =
-  let n = !id_counter in
-  id_counter := n + 1;
-  n
+let fresh_source ~file ~n =
+  let basename = path_to_basename file in
+  file / string_of_int n / Format.sprintf "%s_%d.ml" basename n
 
-let fresh_source ~file =
-  let id = fresh_id () in
-  { id; rocq_file = file; name = Format.sprintf "%s_%d.ml" file id  }
-
-let path { id; rocq_file; name } =
-  rocq_file / string_of_int id / name
+let path file = file
 
 let resolve ~workspace source =
   Workspace.resolve (Workspace.sources_dir_name / path source) workspace
 
-let create ~workspace ~file contents =
-  let source = fresh_source ~file in
+let create ~workspace ~file ~n contents =
+  let source = fresh_source ~file ~n in
   let file = resolve ~workspace source in
   Filesystem.mkdir ~p:true (Filename.dirname file);
   Filesystem.write ~file contents;
   source
 
 let create_companion ~workspace ~name source contents =
-  let companion = { source with name } in
+  let companion = Filename.dirname source / name in
   Filesystem.write ~file:(resolve ~workspace companion) contents;
   companion
