@@ -78,10 +78,19 @@ let create_merlin_file ~ctxt source_file =
   Editor_support.create_merlin_file ~workspace ~args source_file;
   source_file
 
+let fresh_build_file basename ~linked_units =
+  let n = ref 0 in
+  let prefix = Filename.remove_extension basename ^ "__" in
+  let filename () = prefix ^ string_of_int !n ^ ".ml" in
+  while CString.Set.mem (Filesystem.Path.module_name (filename ())) linked_units do
+    n := !n + 1
+  done;
+  filename ()
+
 let create_build_file ~ctxt source_file =
   let workspace = ctxt.workspace in
-  let loaded_units = ctxt.loaded_units in
-  Build_file.copy_source ~workspace ~loaded_units source_file
+  let fresh name = fresh_build_file name ~linked_units:ctxt.loaded_units in
+  Build_file.copy_source ~workspace ~fresh source_file
 
 (** "Ghost" files are build files that do not have a corresponding
     source file. *)
