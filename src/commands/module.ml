@@ -15,7 +15,7 @@ type synterp = info * Compiler.Artifact.t
 
 let synterp ({ name; locality; directives } as info) snippet =
   let name = Option.map fst name in
-  let artifact = Build.plugin ~directives (Scaffold.Module { name }) snippet in
+  let artifact = Build.plugin ~directives Scaffold.Module snippet in
   State.Synterp.declare ~locality ~name artifact;
   (info, artifact)
 

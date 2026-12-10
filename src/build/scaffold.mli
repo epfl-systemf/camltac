@@ -24,7 +24,7 @@ type kind =
   | Expression
   (** A single expression. *)
 
-  | Module of { name: string option }
+  | Module
   (** A whole OCaml module. *)
 
   | Unit_tactic
@@ -40,9 +40,7 @@ val make : kind -> aliases:(string * string) list -> Snippet.t -> string
     If [kind] is [Expression], the snippet contains a single expression
     whose value is stored in a variable.
 
-    If [kind] is [Module], the scaffold includes setup code to be able
-    to run the module initializers more than once (which can happen with
-    backtracking).
+    If [kind] is [Module], the scaffold only includes module aliases.
 
     If [kind] is [Unit_tactic] or [Value_tactic], the scaffold registers
     the tactic to the runtime. [Value_tactic] additionally prints the

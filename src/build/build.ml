@@ -125,7 +125,7 @@ let infer_type snippet =
 
 let infer_interface snippet =
   let ctxt = current_context snippet in
-  scaffold ~ctxt (Scaffold.Module { name = None }) snippet
+  scaffold ~ctxt Scaffold.Module snippet
   |> create_ghost_file ~ctxt ~dir:".check"
   |> compile ~ctxt ~source:snippet Compiler.Infer_interface
   |> parse_interface

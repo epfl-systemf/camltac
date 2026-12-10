@@ -6,12 +6,9 @@ initialized.
 
   $ rocq_c -Q . "" DiamondLeft.v
   init shared
-  init shared
 
   $ rocq_c -Q . "" DiamondRight.v
   init shared
-  init shared
 
   $ rocq_c -Q . "" DiamondTop.v
-  init shared
   init shared

@@ -6,7 +6,7 @@ open Camltac_compilation
 
 type kind =
   | Expression
-  | Module of { name: string option }
+  | Module
   | Unit_tactic
   | Value_tactic of { typ: string }
 
@@ -98,22 +98,7 @@ let %s = begin
   end
 end|}
 
-let named_module_scaffold ~aliases name =
-  Format.sprintf {|
-open struct
-  module Make () = struct
-    %s
-    ;;
-    |} aliases, Format.sprintf {|
-  end
-end
-
-let () = Runtime.Output.register_module %S
-  (fun () -> let module _ = Make () in ())
-
-include Make ()|} name
-
-let anon_module_scaffold ~aliases =
+let module_scaffold ~aliases =
   aliases ^ ";;", {||}
 
 let unit_tactic_scaffold ~aliases =
@@ -148,10 +133,9 @@ let make kind ~aliases snippet =
   let aliases = module_aliases aliases in
   let header, footer =
     match kind with
-    | Expression                  -> expression_scaffold ~aliases
-    | Module { name = Some name } -> named_module_scaffold ~aliases name
-    | Module { name = None }      -> anon_module_scaffold ~aliases
-    | Unit_tactic                 -> unit_tactic_scaffold ~aliases
-    | Value_tactic { typ }        -> value_tactic_scaffold ~aliases typ
+    | Expression           -> expression_scaffold ~aliases
+    | Module               -> module_scaffold ~aliases
+    | Unit_tactic          -> unit_tactic_scaffold ~aliases
+    | Value_tactic { typ } -> value_tactic_scaffold ~aliases typ
   in
   build_scaffold ~aliases ~header ~footer snippet

@@ -24,8 +24,8 @@ val load_module : ?env:Runtime.Environment.t -> name:string option -> Compiler.A
     load. Persisting it lets a later replay resolve names the same way
     the original load did.
 
-    If the module was already linked in the current process, [load_module]
-    replays the module initializers instead of dynlinking.
+    If the named module was already linked in the current process,
+    [load_module] is a no-op.
 
     @param env (default = {!Runtime.Environment.empty})
       The environment to load the module in. *)
