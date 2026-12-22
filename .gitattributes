@@ -1,1 +1,2 @@
 *.mlg linguist-language=OCaml
+*.t linguist-language=Dune
